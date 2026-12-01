@@ -1,0 +1,17 @@
+# ======================================================================
+# ~/.bashrc.bicon
+# ----------------------------------------------------------------------
+# Persian BiDi support through BiCon, Ghostty only.
+# No-op in other terminals, over SSH, or if bicon is not installed.
+# ======================================================================
+
+# BICON_ACTIVE tells the child shell started by bicon that BiDi is
+# already active, so this file does not exec bicon again (no recursion).
+# exec replaces this shell instead of nesting another one.
+if [[ -n "${GHOSTTY_RESOURCES_DIR:-}" &&
+      -z "${BICON_ACTIVE:-}" ]] &&
+    command -v bicon >/dev/null 2>&1; then
+
+    export BICON_ACTIVE=1
+    exec bicon ir "$BASH" -i
+fi

@@ -18,7 +18,19 @@ case $- in
 esac
 
 # ==============================================================================
-# 1a. Optional profile overlay
+# 1a. Optional BiDi support (Ghostty + BiCon)
+# ------------------------------------------------------------------------------
+# Sourced before any other module: BiCon execs a child shell, which re-reads
+# ~/.bashrc and must skip the exec via BICON_ACTIVE. No-op outside Ghostty.
+# ==============================================================================
+
+if [[ -f "$HOME/.bashrc.bicon" ]]; then
+    # shellcheck source=/dev/null
+    source "$HOME/.bashrc.bicon"
+fi
+
+# ==============================================================================
+# 1b. Optional profile overlay
 # ------------------------------------------------------------------------------
 # The server branch adds ~/.bashrc.server for host-specific shell policy.
 # Main remains profile-neutral when the overlay is absent.
