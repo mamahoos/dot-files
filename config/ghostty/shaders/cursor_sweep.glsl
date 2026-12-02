@@ -12,6 +12,24 @@ const float DURATION = 0.2; // in seconds
 const float TRAIL_LENGTH = 0.5;
 const float BLUR = 2.0; // blur size in pixels (for antialiasing)
 
+// --- MODE AWARENESS (local fork addition; not upstream) ---------------------
+// Readline vi modes from ~/.inputrc: insert = DECSCUSR 6 (bar) + OSC 12
+// #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty feeds both
+// to shaders: iCurrentCursorStyle (int, refreshed per frame from DECSCUSR)
+// and iCurrentCursorColor (sRGB vec4, from OSC 12). Sweep + aura belong to
+// command mode here; insert mode is served by boo-cursor.glsl.
+bool modeIsInsert() {
+    return iCurrentCursorStyle == CURSORSTYLE_BAR;
+}
+
+// --- MODE AURA CONFIGURATION (restrained: depth over shine) ---
+const float AURA_EDGE      = 1.1;  // px, tight light edge around the cursor
+const float AURA_EDGE_INS  = 0.30; // edge alpha, insert (bar) — steady
+const float AURA_EDGE_CMD  = 0.45; // edge alpha, command (block)
+const float AURA_SKIRT     = 7.0;  // px, wide falloff of the dark skirt
+const float AURA_SKIRT_A   = 0.16; // max darkening of the skirt
+const float CMD_FLASH_TIME = 0.14; // brief edge lift after a cursor change
+
 // --- CONSTANTS for easing functions ---
 const float PI = 3.14159265359;
 const float C1_BACK = 1.70158;
@@ -167,7 +185,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
 	
      float minDist = currentCursor.w * 1.5;
      float progress = clamp((iTime - iTimeCursorChange) / DURATION, 0.0, 1.0);
-     if (lineLength > minDist) {
+     if (lineLength > minDist && !modeIsInsert()) {
          // --- Animation Logic ---
          float shrinkFactor = ease(progress);
 
@@ -219,6 +237,30 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
         newColor = mix(newColor, fragColor, step(sdfCurrentCursor, 0.));
     }
 
+    // --- Per-mode cursor aura (outside the cursor rect only) ----------------
+    // Depth instead of shine: a wide, faint shadow skirt settles the cursor
+    // into the surface, a tight edge carries the mode color. Command mode lifts
+    // the edge briefly after each cursor change (iTimeCursorChange resets on
+    // position *or* color change, and ~/.inputrc changes both per mode);
+    // insert mode stays static — the smear trail carries its motion.
+    if (iCursorVisible != 0) {
+        float unit = normalize(vec2(1.0, 1.0), 0.).x; // 1 device px in vu units
+        float outside = max(sdfCurrentCursor, 0.0);
+
+        // Wide skirt: dims nearby content a little, like a shallow well.
+        float skirt = clamp(exp(-outside / (unit * AURA_SKIRT)) * AURA_SKIRT_A, 0.0, 1.0);
+        newColor = mix(newColor, vec4(newColor.rgb * 0.5, newColor.a), skirt);
+
+        // Tight edge in the mode color, lifted only right after a change.
+        float lift = 1.0;
+        if (!modeIsInsert()) {
+            float since = iTime - iTimeCursorChange;
+            lift = mix(0.55, 1.0, 1.0 - smoothstep(0.0, CMD_FLASH_TIME, since));
+        }
+        float edgeAlpha = (modeIsInsert() ? AURA_EDGE_INS : AURA_EDGE_CMD) * lift;
+        float edge = clamp(exp(-outside / (unit * AURA_EDGE)) * edgeAlpha, 0.0, 1.0);
+        newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), edge);
+    }
 
     fragColor = newColor;
 }
