@@ -45,6 +45,16 @@ const float TRAIL_THICKNESS_X = 0.9;
 const float FADE_ENABLED = 0.0;
 const float FADE_EXPONENT = 5.0;
 
+// --- MODE AWARENESS (local fork addition; not upstream) ---------------------
+// Readline vi modes from ~/.inputrc: insert = DECSCUSR 6 (bar) + OSC 12
+// #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty feeds the
+// shape to shaders as iCurrentCursorStyle (int, refreshed per frame). This
+// smear is the insert-mode effect; command mode is served by
+// cursor_sweep.glsl (rim flash + expanding ping + sweep trail).
+bool modeIsInsert() {
+    return iCurrentCursorStyle == CURSORSTYLE_BAR;
+}
+
 // --- CONSTANTS ---
 const float PI = 3.14159265359;
 
@@ -199,8 +209,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
     
     // === Leg validation: render if movement is valid and leg not fully complete ===
     // Extended persistence (ANIMATION_LENGTH + LEG_PERSISTENCE) creates "tour" overlap
-    bool isValidMovement = (lineLength > minDist) && 
-                           (lineLength < maxDist) && 
+    bool isValidMovement = modeIsInsert() &&
+                           (lineLength > minDist) &&
+                           (lineLength < maxDist) &&
                            (baseProgress < (ANIMATION_LENGTH * SEGMENT_FADE_HOLD) + LEG_PERSISTENCE);
     
     bool animationActive = (baseProgress < ANIMATION_LENGTH - 0.001);
