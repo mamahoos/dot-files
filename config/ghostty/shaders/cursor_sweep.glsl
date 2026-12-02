@@ -12,6 +12,23 @@ const float DURATION = 0.2; // in seconds
 const float TRAIL_LENGTH = 0.5;
 const float BLUR = 2.0; // blur size in pixels (for antialiasing)
 
+// --- MODE AWARENESS (local fork addition; not upstream) ---------------------
+// Readline vi modes from ~/.inputrc: insert = DECSCUSR 6 (bar) + OSC 12
+// #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty feeds both
+// to shaders: iCurrentCursorStyle (int, refreshed per frame from DECSCUSR)
+// and iCurrentCursorColor (sRGB vec4, from OSC 12). Sweep + aura belong to
+// command mode here; insert mode is served by boo-cursor.glsl.
+bool modeIsInsert() {
+    return iCurrentCursorStyle == CURSORSTYLE_BAR;
+}
+
+// --- MODE AURA CONFIGURATION ---
+const float AURA_ALPHA_INS  = 0.55; // steady bloom around the insert-mode bar
+const float AURA_ALPHA_CMD  = 0.80; // peak rim alpha around the command block
+const float AURA_SPREAD_INS = 5.0;  // falloff width in px, insert mode
+const float AURA_SPREAD_CMD = 1.6;  // falloff width in px, command mode
+const float CMD_FLASH_TIME  = 0.16; // rim flash + ping ring after a change
+
 // --- CONSTANTS for easing functions ---
 const float PI = 3.14159265359;
 const float C1_BACK = 1.70158;
@@ -167,7 +184,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
 	
      float minDist = currentCursor.w * 1.5;
      float progress = clamp((iTime - iTimeCursorChange) / DURATION, 0.0, 1.0);
-     if (lineLength > minDist) {
+     if (lineLength > minDist && !modeIsInsert()) {
          // --- Animation Logic ---
          float shrinkFactor = ease(progress);
 
@@ -219,6 +236,37 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
         newColor = mix(newColor, fragColor, step(sdfCurrentCursor, 0.));
     }
 
+    // --- Per-mode cursor aura (outside the cursor rect only) ----------------
+    // Insert: soft bloom that breathes. Command: crisp rim that flashes and
+    // sends one expanding ping per cursor change (iTimeCursorChange resets on
+    // position *or* color change, and ~/.inputrc changes both per mode).
+    if (iCursorVisible != 0) {
+        float unit = normalize(vec2(1.0, 1.0), 0.).x; // 1 device px in vu units
+        float outside = max(sdfCurrentCursor, 0.0);
+        vec3 aura = sRGBToLinear(iCurrentCursorColor.rgb);
+
+        if (modeIsInsert()) {
+            float breath = 0.85 + 0.15 * sin(iTime * 2.1);
+            float glow = exp(-outside / (unit * AURA_SPREAD_INS))
+                * AURA_ALPHA_INS * breath;
+            newColor = mix(newColor, vec4(aura, newColor.a), clamp(glow, 0.0, 1.0));
+        } else {
+            float since = iTime - iTimeCursorChange;
+            float flash = 1.0 - smoothstep(0.0, CMD_FLASH_TIME, since);
+            float rim = exp(-outside / (unit * AURA_SPREAD_CMD))
+                * AURA_ALPHA_CMD * mix(0.35, 1.0, flash);
+            newColor = mix(newColor, vec4(aura, newColor.a), clamp(rim, 0.0, 1.0));
+
+            float t = since / CMD_FLASH_TIME;
+            if (t < 1.0) {
+                vec2 halfSize = currentCursor.zw * 0.5;
+                float ringR = t * (length(halfSize) + unit * 8.0);
+                float ring = exp(-abs(outside - ringR) / (unit * 1.4))
+                    * (1.0 - t) * 0.9;
+                newColor = mix(newColor, vec4(aura, newColor.a), clamp(ring, 0.0, 1.0));
+            }
+        }
+    }
 
     fragColor = newColor;
 }
