@@ -22,12 +22,13 @@ bool modeIsInsert() {
     return iCurrentCursorStyle == CURSORSTYLE_BAR;
 }
 
-// --- MODE AURA CONFIGURATION ---
-const float AURA_ALPHA_INS  = 0.55; // steady bloom around the insert-mode bar
-const float AURA_ALPHA_CMD  = 0.80; // peak rim alpha around the command block
-const float AURA_SPREAD_INS = 5.0;  // falloff width in px, insert mode
-const float AURA_SPREAD_CMD = 1.6;  // falloff width in px, command mode
-const float CMD_FLASH_TIME  = 0.16; // rim flash + ping ring after a change
+// --- MODE AURA CONFIGURATION (restrained: depth over shine) ---
+const float AURA_EDGE      = 1.1;  // px, tight light edge around the cursor
+const float AURA_EDGE_INS  = 0.30; // edge alpha, insert (bar) — steady
+const float AURA_EDGE_CMD  = 0.45; // edge alpha, command (block)
+const float AURA_SKIRT     = 7.0;  // px, wide falloff of the dark skirt
+const float AURA_SKIRT_A   = 0.16; // max darkening of the skirt
+const float CMD_FLASH_TIME = 0.14; // brief edge lift after a cursor change
 
 // --- CONSTANTS for easing functions ---
 const float PI = 3.14159265359;
@@ -237,35 +238,28 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
     }
 
     // --- Per-mode cursor aura (outside the cursor rect only) ----------------
-    // Insert: soft bloom that breathes. Command: crisp rim that flashes and
-    // sends one expanding ping per cursor change (iTimeCursorChange resets on
-    // position *or* color change, and ~/.inputrc changes both per mode).
+    // Depth instead of shine: a wide, faint shadow skirt settles the cursor
+    // into the surface, a tight edge carries the mode color. Command mode lifts
+    // the edge briefly after each cursor change (iTimeCursorChange resets on
+    // position *or* color change, and ~/.inputrc changes both per mode);
+    // insert mode stays static — the smear trail carries its motion.
     if (iCursorVisible != 0) {
         float unit = normalize(vec2(1.0, 1.0), 0.).x; // 1 device px in vu units
         float outside = max(sdfCurrentCursor, 0.0);
-        vec3 aura = sRGBToLinear(iCurrentCursorColor.rgb);
 
-        if (modeIsInsert()) {
-            float breath = 0.85 + 0.15 * sin(iTime * 2.1);
-            float glow = exp(-outside / (unit * AURA_SPREAD_INS))
-                * AURA_ALPHA_INS * breath;
-            newColor = mix(newColor, vec4(aura, newColor.a), clamp(glow, 0.0, 1.0));
-        } else {
+        // Wide skirt: dims nearby content a little, like a shallow well.
+        float skirt = clamp(exp(-outside / (unit * AURA_SKIRT)) * AURA_SKIRT_A, 0.0, 1.0);
+        newColor = mix(newColor, vec4(newColor.rgb * 0.5, newColor.a), skirt);
+
+        // Tight edge in the mode color, lifted only right after a change.
+        float lift = 1.0;
+        if (!modeIsInsert()) {
             float since = iTime - iTimeCursorChange;
-            float flash = 1.0 - smoothstep(0.0, CMD_FLASH_TIME, since);
-            float rim = exp(-outside / (unit * AURA_SPREAD_CMD))
-                * AURA_ALPHA_CMD * mix(0.35, 1.0, flash);
-            newColor = mix(newColor, vec4(aura, newColor.a), clamp(rim, 0.0, 1.0));
-
-            float t = since / CMD_FLASH_TIME;
-            if (t < 1.0) {
-                vec2 halfSize = currentCursor.zw * 0.5;
-                float ringR = t * (length(halfSize) + unit * 8.0);
-                float ring = exp(-abs(outside - ringR) / (unit * 1.4))
-                    * (1.0 - t) * 0.9;
-                newColor = mix(newColor, vec4(aura, newColor.a), clamp(ring, 0.0, 1.0));
-            }
+            lift = mix(0.55, 1.0, 1.0 - smoothstep(0.0, CMD_FLASH_TIME, since));
         }
+        float edgeAlpha = (modeIsInsert() ? AURA_EDGE_INS : AURA_EDGE_CMD) * lift;
+        float edge = clamp(exp(-outside / (unit * AURA_EDGE)) * edgeAlpha, 0.0, 1.0);
+        newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), edge);
     }
 
     fragColor = newColor;
