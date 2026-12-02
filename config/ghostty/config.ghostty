@@ -171,7 +171,9 @@ shell-integration-features = ssh-env,ssh-terminfo,title,no-cursor,sudo
 # intensity can stutter on Linux compositors (the opposite of smooth).
 window-vsync = true
 
-# Sweep (sahaj-b) for larger jumps; Boo (hced) for 1-cell type/backspace.
+# Mode-aware shaders: Sweep (sahaj-b) + rim/ping aura run in Readline
+# vi command mode (block cursor); Boo (hced) smear runs in insert mode (bar).
+# Both key off DECSCUSR/OSC 12 emitted by ~/.inputrc mode strings.
 custom-shader = shaders/cursor_sweep.glsl
 custom-shader = shaders/boo-cursor.glsl
 custom-shader-animation = always
