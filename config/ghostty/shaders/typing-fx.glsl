@@ -29,12 +29,20 @@ const float HEAT_WINDOW     = 0.30; // s, how long typing heat lingers
 const float GLIDE_TIME      = 0.12; // s, energy head slide from prev to current cell
 const float FX_GLOW_ALPHA   = 0.10; // peak extra halo alpha (x heat)
 const float FX_GLOW_RADIUS  = 5.0;  // px, extra halo falloff
-const float FX_STREAK_ALPHA = 0.35; // peak streak alpha (x heat)
-const float STREAK_PAD_PX   = 2.5;  // px, streak thickness/rounding pad
-const float FX_HEAD_ALPHA   = 0.50; // peak energy-head alpha (x heat)
-const float HEAD_RADIUS_PX  = 3.5;  // px, energy-head radius
+const float FX_STREAK_ALPHA = 0.35; // peak soft streak alpha (x heat)
+const float STREAK_PAD_PX   = 2.5;  // px, soft streak thickness/rounding pad
+const float FX_CORE_ALPHA   = 0.55; // peak hot-core streak alpha (x heat)
+const float CORE_PAD_PX     = 1.4;  // px, hot-core thickness
+const float FX_HEAD_ALPHA   = 0.85; // peak energy-head alpha (x heat)
+const float HEAD_RADIUS_PX  = 4.0;  // px, energy-head radius
 const float FX_BLUR         = 1.5;  // px, antialiasing width
 const float MAX_JUMP_CELLS  = 2.5;  // skip streak beyond this (prompt redraws etc.)
+// Everything here is green-on-green (mode color over the existing smear +
+// aura), so the moving parts are mixed toward white to actually read:
+// without a hot core the whole effect is invisible on top of the trail.
+const float HEAD_WHITE_MIX  = 0.55; // white mix for the energy head
+const float CORE_WHITE_MIX  = 0.35; // white mix for the hot streak core
+const float HALO_WHITE_MIX  = 0.25; // white mix for the heat halo
 
 // --- HELPERS (same conventions as cursor_sweep.glsl / boo-cursor.glsl) ---
 vec2 normalize(vec2 value, float isPosition) {
@@ -89,14 +97,17 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (heat <= 0.002) return; // idle: pass through untouched
 
     float unit = normalize(vec2(1.0, 1.0), 0.).x; // 1 device px in vu units
-    vec4 fxColor = vec4(sRGBToLinear(iCurrentCursorColor.rgb), 1.0);
+    vec3 fxColor = sRGBToLinear(iCurrentCursorColor.rgb);
+    vec3 hotHead = mix(fxColor, vec3(1.0), HEAD_WHITE_MIX);
+    vec3 hotCore = mix(fxColor, vec3(1.0), CORE_WHITE_MIX);
+    vec3 softHalo = mix(fxColor, vec3(1.0), HALO_WHITE_MIX);
     vec4 newColor = vec4(fragColor);
 
-    // --- 1) heat halo: the existing aura, visibly intensified while typing
+    // --- 1) heat halo: pale energy around the bar, only while typing
     float sdfCur = getSdfRectangle(vu, centerCC, cur.zw * 0.5);
     float outside = max(sdfCur, 0.0);
     float halo = clamp(exp(-outside / (unit * FX_GLOW_RADIUS)) * FX_GLOW_ALPHA * heat, 0.0, 1.0);
-    newColor = mix(newColor, fxColor, halo);
+    newColor = mix(newColor, vec4(softHalo, 1.0), halo);
 
     // --- 2) glide + streak: eased forward motion from the previous cell
     vec2 delta = centerCC - centerCP;
@@ -110,9 +121,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec2 lo = min(centerCP, head);
         vec2 hi = max(centerCP, head);
         vec2 mid = (lo + hi) * 0.5;
-        vec2 halfSize = (hi - lo) * 0.5 + vec2(STREAK_PAD_PX * unit);
-        float sdfStreak = getSdfRectangle(vu, mid, halfSize);
-        float aaStreak = 1.0 - smoothstep(0.0, unit * FX_BLUR, sdfStreak);
+        vec2 fullHalf = (hi - lo) * 0.5;
 
         // Brightness ramps from tail (0) to head (1) along the motion axis.
         vec2 dir = (abs(delta.x) >= abs(delta.y))
@@ -121,13 +130,22 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float span = max(abs(delta.x), abs(delta.y));
         float along = clamp(0.5 + 0.5 * dot(vu - mid, dir) / max(span * 0.5, 1e-4), 0.0, 1.0);
 
+        // Soft body (mode color) — carries the smear's shape.
+        float sdfStreak = getSdfRectangle(vu, mid, fullHalf + vec2(STREAK_PAD_PX * unit));
+        float aaStreak = 1.0 - smoothstep(0.0, unit * FX_BLUR, sdfStreak);
         float streakA = FX_STREAK_ALPHA * heat * along * aaStreak;
-        newColor = mix(newColor, fxColor, clamp(streakA, 0.0, 1.0));
+        newColor = mix(newColor, vec4(fxColor, 1.0), clamp(streakA, 0.0, 1.0));
 
-        // --- 3) energy head: soft bright dot where the glide lands
+        // Hot core (white-mixed) — this is what actually reads as motion.
+        float sdfCore = getSdfRectangle(vu, mid, fullHalf + vec2(CORE_PAD_PX * unit));
+        float aaCore = 1.0 - smoothstep(0.0, unit * FX_BLUR, sdfCore);
+        float coreA = FX_CORE_ALPHA * heat * pow(along, 1.5) * aaCore;
+        newColor = mix(newColor, vec4(hotCore, 1.0), clamp(coreA, 0.0, 1.0));
+
+        // --- 3) energy head: white-hot soft dot where the glide lands
         float dHead = length(vu - head);
         float headA = clamp(exp(-dHead / (unit * HEAD_RADIUS_PX)) * FX_HEAD_ALPHA * heat, 0.0, 1.0);
-        newColor = mix(newColor, fxColor, headA);
+        newColor = mix(newColor, vec4(hotHead, 1.0), headA);
     }
 
     fragColor = newColor;
