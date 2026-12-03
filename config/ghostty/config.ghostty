@@ -172,8 +172,10 @@ shell-integration-features = ssh-env,ssh-terminfo,title,no-cursor,sudo
 window-vsync = true
 
 # Mode-aware shaders: Sweep (sahaj-b) + rim/ping aura run in Readline
-# vi command mode (block cursor); Boo (hced) smear runs in insert mode (bar).
-# Both key off DECSCUSR/OSC 12 emitted by ~/.inputrc mode strings.
+# vi command mode (block cursor); Boo (hced) smear runs in insert mode
+# (blinking underline). Both key off DECSCUSR/OSC 12 emitted by ~/.inputrc
+# mode strings; the shaders also read the underline back from the frame to
+# sync the insert glow/smear with the native blink (no uniform carries it).
 custom-shader = shaders/cursor_sweep.glsl
 custom-shader = shaders/boo-cursor.glsl
 custom-shader-animation = always

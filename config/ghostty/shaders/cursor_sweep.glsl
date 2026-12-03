@@ -13,21 +13,23 @@ const float TRAIL_LENGTH = 0.5;
 const float BLUR = 2.0; // blur size in pixels (for antialiasing)
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
-// Readline vi modes from ~/.inputrc: insert = DECSCUSR 6 (bar) + OSC 12
-// #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty feeds both
-// to shaders: iCurrentCursorStyle (int, refreshed per frame from DECSCUSR)
-// and iCurrentCursorColor (sRGB vec4, from OSC 12). Sweep + aura belong to
-// command mode here; insert mode is served by boo-cursor.glsl.
+// Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty
+// feeds both to shaders: iCurrentCursorStyle (int, refreshed per frame from
+// DECSCUSR) and iCurrentCursorColor (sRGB vec4, from OSC 12). Sweep + aura
+// belong to command mode here; insert mode is served by boo-cursor.glsl.
 bool modeIsInsert() {
-    return iCurrentCursorStyle == CURSORSTYLE_BAR;
+    return iCurrentCursorStyle == CURSORSTYLE_UNDERLINE;
 }
 
 // --- MODE AURA CONFIGURATION (restrained: depth over shine) ---
 const float AURA_EDGE      = 1.1;  // px, tight light edge around the cursor
-const float AURA_EDGE_INS  = 0.30; // edge alpha, insert (bar) — steady
+const float AURA_EDGE_INS  = 0.42; // edge alpha, insert (underline) — blinks with the bar
 const float AURA_EDGE_CMD  = 0.45; // edge alpha, command (block)
 const float AURA_SKIRT     = 7.0;  // px, wide falloff of the dark skirt
 const float AURA_SKIRT_A   = 0.16; // max darkening of the skirt
+const float AURA_GLOW      = 4.5;  // px, wide halo around the insert underline
+const float AURA_GLOW_A    = 0.12; // halo alpha, insert
 const float CMD_FLASH_TIME = 0.14; // brief edge lift after a cursor change
 
 // --- CONSTANTS for easing functions ---
@@ -145,6 +147,28 @@ vec2 normalize(vec2 value, float isPosition) {
     return (value * 2.0 - (iResolution.xy * isPosition)) / iResolution.y;
 }
 
+// --- INSERT BLINK OBSERVATION (local fork addition) ------------------------
+// The insert underline blinks natively (DECSCUSR 3): on its off frames
+// Ghostty draws no cursor glyph at all, and no uniform reports the blink
+// phase (iCursorVisible only tracks DECSET 25; iTimeCursorChange only moves
+// when the rect/color changes, not on blink re-appear). So read the phase
+// straight from the incoming frame: the underline spans the full cell width
+// in the OSC 12 insert color, so a green-dominant row across the bar means
+// it is lit this frame. Background, foreground and the command yellow-green
+// all fall below the cut, and text underneath almost never matches at four
+// of five sample points. centerCC/cur are the normalized (vu-space) cursor
+// center and rect from mainImage.
+float insertBarLit(vec2 centerCC, vec4 cur) {
+    float hits = 0.0;
+    for (int i = -2; i <= 2; i++) {
+        vec2 p = centerCC + vec2(float(i) * 0.15 * cur.z, 0.0);
+        vec2 frag = (p * iResolution.y + iResolution.xy) * 0.5;
+        vec3 s = texture(iChannel0, frag / iResolution.xy).rgb;
+        if (s.g - max(s.r, s.b) > 0.10) hits += 1.0;
+    }
+    return step(3.5, hits); // 4 of 5 samples on the bar
+}
+
 float antialising(float distance) {
 	return 1. - smoothstep(0., normalize(vec2(BLUR, BLUR), 0.).x, distance);
 }
@@ -242,24 +266,36 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
     // into the surface, a tight edge carries the mode color. Command mode lifts
     // the edge briefly after each cursor change (iTimeCursorChange resets on
     // position *or* color change, and ~/.inputrc changes both per mode);
-    // insert mode stays static — the smear trail carries its motion.
+    // insert mode's underline blinks natively, so its whole aura (skirt, halo
+    // and rim) only lights while the bar is actually on screen — no halo may
+    // float over the blink gap.
     if (iCursorVisible != 0) {
-        float unit = normalize(vec2(1.0, 1.0), 0.).x; // 1 device px in vu units
-        float outside = max(sdfCurrentCursor, 0.0);
+        float lit = 1.0;
+        if (modeIsInsert()) lit = insertBarLit(centerCC, currentCursor);
+        if (lit > 0.5) {
+            float unit = normalize(vec2(1.0, 1.0), 0.).x; // 1 device px in vu units
+            float outside = max(sdfCurrentCursor, 0.0);
 
-        // Wide skirt: dims nearby content a little, like a shallow well.
-        float skirt = clamp(exp(-outside / (unit * AURA_SKIRT)) * AURA_SKIRT_A, 0.0, 1.0);
-        newColor = mix(newColor, vec4(newColor.rgb * 0.5, newColor.a), skirt);
+            // Wide skirt: dims nearby content a little, like a shallow well.
+            float skirt = clamp(exp(-outside / (unit * AURA_SKIRT)) * AURA_SKIRT_A, 0.0, 1.0);
+            newColor = mix(newColor, vec4(newColor.rgb * 0.5, newColor.a), skirt);
 
-        // Tight edge in the mode color, lifted only right after a change.
-        float lift = 1.0;
-        if (!modeIsInsert()) {
-            float since = iTime - iTimeCursorChange;
-            lift = mix(0.55, 1.0, 1.0 - smoothstep(0.0, CMD_FLASH_TIME, since));
+            // Insert only: a wide, faint halo — the underline's light spill.
+            if (modeIsInsert()) {
+                float glow = clamp(exp(-outside / (unit * AURA_GLOW)) * AURA_GLOW_A, 0.0, 1.0);
+                newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), glow);
+            }
+
+            // Tight edge in the mode color, lifted only right after a change.
+            float lift = 1.0;
+            if (!modeIsInsert()) {
+                float since = iTime - iTimeCursorChange;
+                lift = mix(0.55, 1.0, 1.0 - smoothstep(0.0, CMD_FLASH_TIME, since));
+            }
+            float edgeAlpha = (modeIsInsert() ? AURA_EDGE_INS : AURA_EDGE_CMD) * lift;
+            float edge = clamp(exp(-outside / (unit * AURA_EDGE)) * edgeAlpha, 0.0, 1.0);
+            newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), edge);
         }
-        float edgeAlpha = (modeIsInsert() ? AURA_EDGE_INS : AURA_EDGE_CMD) * lift;
-        float edge = clamp(exp(-outside / (unit * AURA_EDGE)) * edgeAlpha, 0.0, 1.0);
-        newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), edge);
     }
 
     fragColor = newColor;
