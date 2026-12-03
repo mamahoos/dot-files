@@ -32,15 +32,16 @@
 //      continuous glide: frame-rate-smooth motion).
 //   3. a heat-scaled halo around the cell being typed — the shader visibly
 //      intensifies while you type and settles when you stop.
-//   4. a white-hot pop on the freshly printed glyph (it sits exactly at
-//      iPreviousCursor's cell — the terminal prints AT the cursor, then
-//      advances), forward moves only, so backspace/arrows stay silent.
+//   4. a quick flash across the last POP_CELLS printed glyphs on each
+//      keystroke (the newest eases up into place, the older ones just
+//      blink), decaying over POP_TIME — millisecond-scale, forward moves
+//      only, so backspace/arrows stay silent.
 // Everything is gated on the native underline blink (insertBarLit, same
 // detector as the other two shaders) so no effect ever floats over the
 // blink gap.
 
 // --- CONFIGURATION ---
-const float HEAT_WINDOW      = 0.30; // s, how long typing heat lingers
+const float HEAT_WINDOW      = 0.18; // s, how long typing heat lingers (~3 fast keystrokes)
 const float GLIDE_TIME       = 0.12; // s, energy head slide per leg (per-frame => 144fps smooth)
 // Cell reconstruction from the underline bar (see header):
 //   cell width  = bar width (exact — cursor_underline spans the cell)
@@ -52,29 +53,32 @@ const float GLIDE_TIME       = 0.12; // s, energy head slide per leg (per-frame 
 //                 JetBrains Mono the offset works out to ~0.38)
 const float CELL_ASPECT        = 2.20;
 const float CELL_CENTER_OFFSET = 0.38;
-const float FX_GLOW_ALPHA      = 0.14; // peak cell-halo alpha (x heat)
-const float FX_GLOW_RADIUS     = 6.0;  // px, cell-halo falloff
-const float FX_STREAK_ALPHA    = 0.40; // peak soft streak alpha (x heat)
+const float FX_GLOW_ALPHA      = 0.04; // peak cell-halo alpha (x heat) — dim, not a lamp
+const float FX_GLOW_RADIUS     = 5.0;  // px, cell-halo falloff
+const float FX_STREAK_ALPHA    = 0.22; // peak soft streak alpha (x heat)
 const float STREAK_PAD_PX      = 2.5;  // px, soft streak thickness/rounding pad
-const float FX_CORE_ALPHA      = 0.65; // peak hot-core streak alpha (x heat)
+const float FX_CORE_ALPHA      = 0.35; // peak hot-core streak alpha (x heat)
 const float CORE_PAD_PX        = 1.6;  // px, hot-core thickness
-const float FX_HEAD_ALPHA      = 0.85; // peak energy-head alpha (x heat)
-const float HEAD_RADIUS_PX     = 4.5;  // px, energy-head radius
+const float FX_HEAD_ALPHA      = 0.45; // peak energy-head alpha (x heat)
+const float HEAD_RADIUS_PX     = 3.5;  // px, energy-head radius
 const float FX_BLUR            = 1.5;  // px, antialiasing width
 const float MAX_JUMP_CELLS     = 2.5;  // skip streak beyond this (prompt redraws etc.)
 // Fresh-character pop: typing prints AT the cursor then advances, so the new
-// glyph sits exactly at iPreviousCursor's cell — it gets a short rise (content
-// eases up into place) plus a white impact flash, timed by iTimeCursorChange.
-const float POP_TIME           = 0.18; // s, pop duration after the cursor moves
-const float POP_RISE_PX        = 3.0;  // px, how far below its rest spot the char starts
-const float POP_FLASH          = 0.65; // peak white mix on the fresh char (x decay)
-const float CELL_FEATHER_PX    = 3.0;  // px, soft edge of the pop mask (hides aspect error)
+// glyph sits exactly at iPreviousCursor's cell. The last POP_CELLS printed
+// characters flash together on each keystroke (newest one also rises into
+// place), decaying over POP_TIME — a millisecond-scale blink, not a glow.
+const float POP_TIME           = 0.12; // s, pop duration after the cursor moves
+const float POP_CELLS          = 3.0;  // how many recent characters flash per keystroke
+const float POP_BAND_ALPHA     = 0.20; // flash alpha for the older chars in the band
+const float POP_RISE_PX        = 3.0;  // px, how far below its rest spot the new char starts
+const float POP_FLASH          = 0.35; // peak white mix on the fresh char (x decay)
+const float CELL_FEATHER_PX    = 3.0;  // px, soft edge of the pop masks (hides aspect error)
 // Everything here is green-on-green (mode color over the existing smear +
 // aura), so the moving parts are mixed toward white to actually read:
 // without a hot core the whole effect is invisible on top of the trail.
-const float HEAD_WHITE_MIX     = 0.60; // white mix for the energy head
-const float CORE_WHITE_MIX     = 0.55; // white mix for the hot streak core
-const float HALO_WHITE_MIX     = 0.35; // white mix for the heat halo
+const float HEAD_WHITE_MIX     = 0.45; // white mix for the energy head
+const float CORE_WHITE_MIX     = 0.40; // white mix for the hot streak core
+const float HALO_WHITE_MIX     = 0.25; // white mix for the heat halo
 
 // --- HELPERS (same conventions as cursor_sweep.glsl / boo-cursor.glsl) ---
 vec2 normalize(vec2 value, float isPosition) {
@@ -187,27 +191,43 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float headA = clamp(exp(-dHead / (unit * HEAD_RADIUS_PX)) * FX_HEAD_ALPHA * heat, 0.0, 1.0);
         newColor = mix(newColor, vec4(hotHead, 1.0), headA);
 
-        // --- 4) fresh-character pop: the glyph just printed at the previous
-        // cell gets a short white impact flash that eases upward into place.
+        // --- 4) fresh-character pop: the last POP_CELLS printed characters
+        // flash together on every keystroke. The newest one (at the previous
+        // cursor cell) also rises into place; the older ones just blink, at
+        // lower alpha. Whole band decays over POP_TIME (milliseconds).
         // Forward (rightward) moves only — backspace/arrows stay silent.
         if (delta.x > unit * 0.5) {
             float pg = clamp(since / POP_TIME, 0.0, 1.0);
             float popE = 1.0 - pow(1.0 - pg, 3.0);           // easeOutCubic 0 -> 1
-            float rise = (1.0 - popE) * POP_RISE_PX * unit;  // starts below, eases up
-            vec2 popCenter = cellCP - vec2(0.0, rise);
-
-            // Soft cell mask around the fresh glyph (feather hides aspect error).
-            float sdfPop = getSdfRectangle(vu, popCenter, vec2(cellW, cellH) * 0.5);
-            float maskPop = 1.0 - smoothstep(-unit * CELL_FEATHER_PX,
-                                             unit * CELL_FEATHER_PX, sdfPop);
+            float decay = pow(1.0 - pg, 1.5);                // sharp millisecond blink
 
             // Only light up actual glyph pixels, not the cell background.
             float luma = dot(fragColor.rgb, vec3(0.299, 0.587, 0.114));
             float glyph = smoothstep(0.02, 0.15, luma);
 
-            float flash = pow(1.0 - pg, 1.5) * POP_FLASH * glyph;
+            // Newest character: single cell, rises into place.
+            float rise = (1.0 - popE) * POP_RISE_PX * unit;
+            vec2 popCenter = cellCP - vec2(0.0, rise);
+            float sdfPop = getSdfRectangle(vu, popCenter, vec2(cellW, cellH) * 0.5);
+            float maskPop = 1.0 - smoothstep(-unit * CELL_FEATHER_PX,
+                                             unit * CELL_FEATHER_PX, sdfPop);
+            float flash = decay * POP_FLASH * glyph;
             newColor = mix(newColor, vec4(hotHead, 1.0),
                            clamp(maskPop * flash, 0.0, 1.0));
+
+            // Older characters: a band of (POP_CELLS - 1) cells left of the
+            // newest one, no rise, dimmer — together they make the last
+            // POP_CELLS characters blink per keystroke.
+            if (POP_CELLS > 1.5) {
+                vec2 bandCenter = cellCP + vec2(-cellW * POP_CELLS * 0.5, 0.0);
+                vec2 bandHalf = vec2(cellW * (POP_CELLS - 1.0) * 0.5, cellH * 0.5);
+                float sdfBand = getSdfRectangle(vu, bandCenter, bandHalf);
+                float maskBand = 1.0 - smoothstep(-unit * CELL_FEATHER_PX,
+                                                  unit * CELL_FEATHER_PX, sdfBand);
+                float bandFlash = decay * POP_BAND_ALPHA * glyph;
+                newColor = mix(newColor, vec4(hotHead, 1.0),
+                               clamp(maskBand * bandFlash, 0.0, 1.0));
+            }
         }
     }
 
