@@ -46,13 +46,36 @@ const float FADE_ENABLED = 0.0;
 const float FADE_EXPONENT = 5.0;
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
-// Readline vi modes from ~/.inputrc: insert = DECSCUSR 6 (bar) + OSC 12
-// #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty feeds the
-// shape to shaders as iCurrentCursorStyle (int, refreshed per frame). This
-// smear is the insert-mode effect; command mode is served by
+// Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #6FFFE9. Ghostty
+// feeds the shape to shaders as iCurrentCursorStyle (int, refreshed per frame).
+// This smear is the insert-mode effect; command mode is served by
 // cursor_sweep.glsl (rim flash + expanding ping + sweep trail).
 bool modeIsInsert() {
-    return iCurrentCursorStyle == CURSORSTYLE_BAR;
+    return iCurrentCursorStyle == CURSORSTYLE_UNDERLINE;
+}
+
+// --- INSERT BLINK OBSERVATION (local fork addition) ------------------------
+// The insert underline blinks natively (DECSCUSR 3): on its off frames
+// Ghostty draws no cursor glyph at all, and no uniform reports the blink
+// phase (iCursorVisible only tracks DECSET 25; iTimeCursorChange only moves
+// when the rect/color changes, not on blink re-appear). So read the phase
+// straight from the incoming frame: the underline spans the full cell width
+// in the OSC 12 insert color, so a green-dominant row across the bar means
+// it is lit this frame. Background, foreground and the command cyan
+// all fall below the cut, and text underneath almost never matches at four
+// of five sample points. centerCC/cur are the normalized (vu-space) cursor
+// center and rect from mainImage. cursor_sweep.glsl runs first and only
+// tints the bar (darkens + adds green), so greenness still reads true here.
+float insertBarLit(vec2 centerCC, vec4 cur) {
+    float hits = 0.0;
+    for (int i = -2; i <= 2; i++) {
+        vec2 p = centerCC + vec2(float(i) * 0.15 * cur.z, 0.0);
+        vec2 frag = (p * iResolution.y + iResolution.xy) * 0.5;
+        vec3 s = texture(iChannel0, frag / iResolution.xy).rgb;
+        if (s.g - max(s.r, s.b) > 0.15) hits += 1.0;
+    }
+    return step(3.5, hits); // 4 of 5 samples on the bar
 }
 
 // --- CONSTANTS ---
@@ -209,7 +232,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
     
     // === Leg validation: render if movement is valid and leg not fully complete ===
     // Extended persistence (ANIMATION_LENGTH + LEG_PERSISTENCE) creates "tour" overlap
+    // lit: the native underline blink gates the whole effect — no smear or
+    // cursor repaint may outshine the gap where the bar is hidden.
+    float lit = 1.0;
+    if (modeIsInsert()) lit = insertBarLit(centerCC, currentCursor);
     bool isValidMovement = modeIsInsert() &&
+                           lit > 0.5 &&
                            (lineLength > minDist) &&
                            (lineLength < maxDist) &&
                            (baseProgress < (ANIMATION_LENGTH * SEGMENT_FADE_HOLD) + LEG_PERSISTENCE);
