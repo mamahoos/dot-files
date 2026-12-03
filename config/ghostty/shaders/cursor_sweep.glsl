@@ -14,7 +14,7 @@ const float BLUR = 2.0; // blur size in pixels (for antialiasing)
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
 // Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
-// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #6FFFE9. Ghostty
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty
 // feeds both to shaders: iCurrentCursorStyle (int, refreshed per frame from
 // DECSCUSR) and iCurrentCursorColor (sRGB vec4, from OSC 12). Sweep + aura
 // belong to command mode here; insert mode is served by boo-cursor.glsl.
@@ -155,7 +155,7 @@ vec2 normalize(vec2 value, float isPosition) {
 // when the rect/color changes, not on blink re-appear). So read the phase
 // straight from the incoming frame: the underline spans the full cell width
 // in the OSC 12 insert color, so a green-dominant row across the bar means
-// it is lit this frame. Background, foreground and the command cyan
+// it is lit this frame. Background, foreground and the command-mode color
 // all fall below the cut, and text underneath almost never matches at four
 // of five sample points. centerCC/cur are the normalized (vu-space) cursor
 // center and rect from mainImage.

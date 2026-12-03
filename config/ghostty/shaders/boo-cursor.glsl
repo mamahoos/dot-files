@@ -47,7 +47,7 @@ const float FADE_EXPONENT = 5.0;
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
 // Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
-// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #6FFFE9. Ghostty
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty
 // feeds the shape to shaders as iCurrentCursorStyle (int, refreshed per frame).
 // This smear is the insert-mode effect; command mode is served by
 // cursor_sweep.glsl (rim flash + expanding ping + sweep trail).
@@ -62,7 +62,7 @@ bool modeIsInsert() {
 // when the rect/color changes, not on blink re-appear). So read the phase
 // straight from the incoming frame: the underline spans the full cell width
 // in the OSC 12 insert color, so a green-dominant row across the bar means
-// it is lit this frame. Background, foreground and the command cyan
+// it is lit this frame. Background, foreground and the command-mode color
 // all fall below the cut, and text underneath almost never matches at four
 // of five sample points. centerCC/cur are the normalized (vu-space) cursor
 // center and rect from mainImage. cursor_sweep.glsl runs first and only
