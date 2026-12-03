@@ -176,6 +176,11 @@ window-vsync = true
 # (blinking underline). Both key off DECSCUSR/OSC 12 emitted by ~/.inputrc
 # mode strings; the shaders also read the underline back from the frame to
 # sync the insert glow/smear with the native blink (no uniform carries it).
+# EXPERIMENT (feature/typing-smoothfx): typing-fx adds typing heat — an
+# eased forward glide + streak + intensified halo driven by iTimeCursorChange
+# recency — so normal typing feels frame-rate smooth (Neovide-style warp,
+# per sahaj-b/cursor-shaders research).
 custom-shader = shaders/cursor_sweep.glsl
 custom-shader = shaders/boo-cursor.glsl
+custom-shader = shaders/typing-fx.glsl
 custom-shader-animation = always
