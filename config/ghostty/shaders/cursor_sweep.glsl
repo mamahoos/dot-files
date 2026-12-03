@@ -29,7 +29,7 @@ const float AURA_EDGE_CMD  = 0.45; // edge alpha, command (block)
 const float AURA_SKIRT     = 7.0;  // px, wide falloff of the dark skirt
 const float AURA_SKIRT_A   = 0.16; // max darkening of the skirt
 const float AURA_GLOW      = 3.5;  // px, wide halo around the cursor
-const float AURA_GLOW_INS  = 0.05; // halo alpha, insert — blinks with the bar
+const float AURA_GLOW_INS  = 0.03; // halo alpha, insert — blinks with the bar
 const float AURA_GLOW_CMD  = 0.04; // halo alpha, command — small and steady
 const float CMD_FLASH_TIME = 0.14; // brief edge lift after a cursor change
 
