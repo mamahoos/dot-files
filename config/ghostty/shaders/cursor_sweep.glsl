@@ -14,7 +14,7 @@ const float BLUR = 2.0; // blur size in pixels (for antialiasing)
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
 // Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
-// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #6FFFE9. Ghostty
 // feeds both to shaders: iCurrentCursorStyle (int, refreshed per frame from
 // DECSCUSR) and iCurrentCursorColor (sRGB vec4, from OSC 12). Sweep + aura
 // belong to command mode here; insert mode is served by boo-cursor.glsl.
@@ -28,8 +28,9 @@ const float AURA_EDGE_INS  = 0.42; // edge alpha, insert (underline) — blinks 
 const float AURA_EDGE_CMD  = 0.45; // edge alpha, command (block)
 const float AURA_SKIRT     = 7.0;  // px, wide falloff of the dark skirt
 const float AURA_SKIRT_A   = 0.16; // max darkening of the skirt
-const float AURA_GLOW      = 4.5;  // px, wide halo around the insert underline
-const float AURA_GLOW_A    = 0.12; // halo alpha, insert
+const float AURA_GLOW      = 3.5;  // px, wide halo around the cursor
+const float AURA_GLOW_INS  = 0.05; // halo alpha, insert — blinks with the bar
+const float AURA_GLOW_CMD  = 0.04; // halo alpha, command — small and steady
 const float CMD_FLASH_TIME = 0.14; // brief edge lift after a cursor change
 
 // --- CONSTANTS for easing functions ---
@@ -154,7 +155,7 @@ vec2 normalize(vec2 value, float isPosition) {
 // when the rect/color changes, not on blink re-appear). So read the phase
 // straight from the incoming frame: the underline spans the full cell width
 // in the OSC 12 insert color, so a green-dominant row across the bar means
-// it is lit this frame. Background, foreground and the command yellow-green
+// it is lit this frame. Background, foreground and the command cyan
 // all fall below the cut, and text underneath almost never matches at four
 // of five sample points. centerCC/cur are the normalized (vu-space) cursor
 // center and rect from mainImage.
@@ -164,7 +165,7 @@ float insertBarLit(vec2 centerCC, vec4 cur) {
         vec2 p = centerCC + vec2(float(i) * 0.15 * cur.z, 0.0);
         vec2 frag = (p * iResolution.y + iResolution.xy) * 0.5;
         vec3 s = texture(iChannel0, frag / iResolution.xy).rgb;
-        if (s.g - max(s.r, s.b) > 0.10) hits += 1.0;
+        if (s.g - max(s.r, s.b) > 0.15) hits += 1.0;
     }
     return step(3.5, hits); // 4 of 5 samples on the bar
 }
@@ -263,12 +264,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
 
     // --- Per-mode cursor aura (outside the cursor rect only) ----------------
     // Depth instead of shine: a wide, faint shadow skirt settles the cursor
-    // into the surface, a tight edge carries the mode color. Command mode lifts
-    // the edge briefly after each cursor change (iTimeCursorChange resets on
-    // position *or* color change, and ~/.inputrc changes both per mode);
-    // insert mode's underline blinks natively, so its whole aura (skirt, halo
-    // and rim) only lights while the bar is actually on screen — no halo may
-    // float over the blink gap.
+    // into the surface, a small halo spills the mode color outward (steady
+    // for command, blinking with the bar for insert) and a tight edge carries
+    // the mode color. Command mode lifts the edge briefly after each cursor
+    // change (iTimeCursorChange resets on position *or* color change, and
+    // ~/.inputrc changes both per mode); insert mode's underline blinks
+    // natively, so its whole aura (skirt, halo and rim) only lights while
+    // the bar is actually on screen — no halo may float over the blink gap.
     if (iCursorVisible != 0) {
         float lit = 1.0;
         if (modeIsInsert()) lit = insertBarLit(centerCC, currentCursor);
@@ -280,11 +282,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
             float skirt = clamp(exp(-outside / (unit * AURA_SKIRT)) * AURA_SKIRT_A, 0.0, 1.0);
             newColor = mix(newColor, vec4(newColor.rgb * 0.5, newColor.a), skirt);
 
-            // Insert only: a wide, faint halo — the underline's light spill.
-            if (modeIsInsert()) {
-                float glow = clamp(exp(-outside / (unit * AURA_GLOW)) * AURA_GLOW_A, 0.0, 1.0);
-                newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), glow);
-            }
+            // Wide halo: the mode color's light spill. Insert blinks with
+            // the bar; command keeps a small steady glow (never blinks).
+            float glowAlpha = modeIsInsert() ? AURA_GLOW_INS : AURA_GLOW_CMD;
+            float glow = clamp(exp(-outside / (unit * AURA_GLOW)) * glowAlpha, 0.0, 1.0);
+            newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), glow);
 
             // Tight edge in the mode color, lifted only right after a change.
             float lift = 1.0;

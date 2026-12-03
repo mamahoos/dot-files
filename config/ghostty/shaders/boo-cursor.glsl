@@ -47,7 +47,7 @@ const float FADE_EXPONENT = 5.0;
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
 // Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
-// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #6FFFE9. Ghostty
 // feeds the shape to shaders as iCurrentCursorStyle (int, refreshed per frame).
 // This smear is the insert-mode effect; command mode is served by
 // cursor_sweep.glsl (rim flash + expanding ping + sweep trail).
@@ -62,7 +62,7 @@ bool modeIsInsert() {
 // when the rect/color changes, not on blink re-appear). So read the phase
 // straight from the incoming frame: the underline spans the full cell width
 // in the OSC 12 insert color, so a green-dominant row across the bar means
-// it is lit this frame. Background, foreground and the command yellow-green
+// it is lit this frame. Background, foreground and the command cyan
 // all fall below the cut, and text underneath almost never matches at four
 // of five sample points. centerCC/cur are the normalized (vu-space) cursor
 // center and rect from mainImage. cursor_sweep.glsl runs first and only
@@ -73,7 +73,7 @@ float insertBarLit(vec2 centerCC, vec4 cur) {
         vec2 p = centerCC + vec2(float(i) * 0.15 * cur.z, 0.0);
         vec2 frag = (p * iResolution.y + iResolution.xy) * 0.5;
         vec3 s = texture(iChannel0, frag / iResolution.xy).rgb;
-        if (s.g - max(s.r, s.b) > 0.10) hits += 1.0;
+        if (s.g - max(s.r, s.b) > 0.15) hits += 1.0;
     }
     return step(3.5, hits); // 4 of 5 samples on the bar
 }

@@ -21,14 +21,14 @@ set convert-meta    off
 # ======================================================================
 # /etc/inputrc emacs Home/End bindings do not apply in vi mode.
 set editing-mode vi
-# Visible + DECSCUSR + OSC 12. Command mode gets a yellow block and a
+# Visible + DECSCUSR + OSC 12. Command mode gets a cyan block and a
 # leading "N ", insert a blinking green underline (DECSCUSR 3; the native
 # blink hides the glyph on its off frames). The Ghostty custom shaders key
 # off the same shape/color — they read the underline back from the frame
 # to sync its glow/smear with that blink — so each mode gets its own cursor
 # effect (config/ghostty/shaders/*: aura+sweep vs. smear).
 set show-mode-in-prompt on
-set vi-cmd-mode-string "\1\e[2 q\e]12;#C9D66A\a\2N "
+set vi-cmd-mode-string "\1\e[2 q\e]12;#6FFFE9\a\2N "
 set vi-ins-mode-string "\1\e[3 q\e]12;#7CFF88\a\2"
 
 $if mode=vi
