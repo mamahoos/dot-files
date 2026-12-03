@@ -59,8 +59,8 @@ const float FX_STREAK_ALPHA    = 0.22; // peak soft streak alpha (x heat)
 const float STREAK_PAD_PX      = 2.5;  // px, soft streak thickness/rounding pad
 const float FX_CORE_ALPHA      = 0.35; // peak hot-core streak alpha (x heat)
 const float CORE_PAD_PX        = 1.6;  // px, hot-core thickness
-const float FX_HEAD_ALPHA      = 0.45; // peak energy-head alpha (x heat)
-const float HEAD_RADIUS_PX     = 3.5;  // px, energy-head radius
+const float FX_HEAD_ALPHA      = 0.28; // peak energy-head alpha (x heat) — a point, not a star
+const float HEAD_RADIUS_PX     = 1.4;  // px, energy-head radius (~3px dot; user read3.5px as "*")
 const float FX_BLUR            = 1.5;  // px, antialiasing width
 const float MAX_JUMP_CELLS     = 2.5;  // skip streak beyond this (prompt redraws etc.)
 // Fresh-character pop: typing prints AT the cursor then advances, so the new
