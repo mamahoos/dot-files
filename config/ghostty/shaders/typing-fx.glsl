@@ -26,10 +26,11 @@
 //   1. typing "heat" — iTimeCursorChange resets whenever the cursor rect
 //      moves, i.e. on every echoed keystroke, so its recency is a keystroke
 //      proxy. Heat = 1 just after a keystroke, decays over HEAT_WINDOW.
-//   2. a gliding energy head + streak from the previous cell to the current
-//      one along the TEXT row (easeOutCubic over GLIDE_TIME, re-evaluated
-//      every frame — forward-only hops per keystroke chain into one
-//      continuous glide: frame-rate-smooth motion).
+//   2. a gliding streak from the previous cell to the current one along
+//      the TEXT row (easeOutCubic over GLIDE_TIME, re-evaluated every
+//      frame — forward-only hops per keystroke chain into one continuous
+//      glide: frame-rate-smooth motion). The energy-head dot is disabled
+//      (FX_HEAD_ALPHA = 0): the user read it as a '*' mark on the glyph.
 //   3. a heat-scaled halo around the cell being typed — the shader visibly
 //      intensifies while you type and settles when you stop.
 //   4. a quick flash across the last POP_CELLS printed glyphs on each
@@ -59,8 +60,8 @@ const float FX_STREAK_ALPHA    = 0.22; // peak soft streak alpha (x heat)
 const float STREAK_PAD_PX      = 2.5;  // px, soft streak thickness/rounding pad
 const float FX_CORE_ALPHA      = 0.35; // peak hot-core streak alpha (x heat)
 const float CORE_PAD_PX        = 1.6;  // px, hot-core thickness
-const float FX_HEAD_ALPHA      = 0.28; // peak energy-head alpha (x heat) — a point, not a star
-const float HEAD_RADIUS_PX     = 1.4;  // px, energy-head radius (~3px dot; user read3.5px as "*")
+const float FX_HEAD_ALPHA      = 0.0;  // disabled — user wants no head dot at all (was 0.45)
+const float HEAD_RADIUS_PX     = 1.4;  // px, energy-head radius (unused while alpha is 0)
 const float FX_BLUR            = 1.5;  // px, antialiasing width
 const float MAX_JUMP_CELLS     = 2.5;  // skip streak beyond this (prompt redraws etc.)
 // Fresh-character pop: typing prints AT the cursor then advances, so the new
@@ -186,7 +187,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float coreA = FX_CORE_ALPHA * heat * pow(along, 1.5) * aaCore;
         newColor = mix(newColor, vec4(hotCore, 1.0), clamp(coreA, 0.0, 1.0));
 
-        // --- 3) energy head: white-hot soft dot where the glide lands
+        // --- 3) energy head: disabled (FX_HEAD_ALPHA = 0), kept for tuning
         float dHead = length(vu - head);
         float headA = clamp(exp(-dHead / (unit * HEAD_RADIUS_PX)) * FX_HEAD_ALPHA * heat, 0.0, 1.0);
         newColor = mix(newColor, vec4(hotHead, 1.0), headA);
