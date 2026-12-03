@@ -23,15 +23,15 @@ bool modeIsInsert() {
 }
 
 // --- MODE AURA CONFIGURATION (restrained: depth over shine) ---
-const float AURA_EDGE      = 1.1;  // px, tight light edge around the cursor
-const float AURA_EDGE_INS  = 0.42; // edge alpha, insert (underline) — blinks with the bar
-const float AURA_EDGE_CMD  = 0.45; // edge alpha, command (block)
-const float AURA_SKIRT     = 7.0;  // px, wide falloff of the dark skirt
-const float AURA_SKIRT_A   = 0.16; // max darkening of the skirt
-const float AURA_GLOW      = 3.5;  // px, wide halo around the cursor
-const float AURA_GLOW_INS  = 0.03; // halo alpha, insert — blinks with the bar
-const float AURA_GLOW_CMD  = 0.04; // halo alpha, command — small and steady
-const float CMD_FLASH_TIME = 0.14; // brief edge lift after a cursor change
+const float AURA_EDGE      = 1.100; // px, tight light edge around the cursor
+const float AURA_EDGE_INS  = 0.400; // edge alpha, insert (underline) — blinks with the bar
+const float AURA_EDGE_CMD  = 0.450; // edge alpha, command (block)
+const float AURA_SKIRT     = 7.000; // px, wide falloff of the dark skirt
+const float AURA_SKIRT_A   = 0.160; // max darkening of the skirt
+const float AURA_GLOW      = 3.500; // px, wide halo around the cursor
+const float AURA_GLOW_INS  = 0.015; // halo alpha, insert — blinks with the bar
+const float AURA_GLOW_CMD  = 0.030; // halo alpha, command — small and steady
+const float CMD_FLASH_TIME = 0.140; // brief edge lift after a cursor change
 
 // --- CONSTANTS for easing functions ---
 const float PI = 3.14159265359;
