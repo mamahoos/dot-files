@@ -37,6 +37,14 @@ const float FX_HEAD_ALPHA   = 0.85; // peak energy-head alpha (x heat)
 const float HEAD_RADIUS_PX  = 4.0;  // px, energy-head radius
 const float FX_BLUR         = 1.5;  // px, antialiasing width
 const float MAX_JUMP_CELLS  = 2.5;  // skip streak beyond this (prompt redraws etc.)
+// New-character pop: typing prints AT the cursor then advances, so the fresh
+// character sits exactly at iPreviousCursor — it gets a short rise (content
+// eases up into place) plus a white impact flash, timed by iTimeCursorChange.
+const float POP_TIME        = 0.18; // s, pop duration after the cursor moves
+const float POP_RISE_PX     = 3.0;  // px, how far below its rest spot the char starts
+const float POP_FLASH       = 0.50; // peak white mix on the fresh char (x decay)
+const float CELL_ASPECT     = 2.30; // cell height / cell width (JetBrains Mono ~1.32em line, 0.6em advance, +cell padding)
+const float CELL_FEATHER_PX = 3.0;  // px, soft edge of the pop mask (hides aspect error)
 // Everything here is green-on-green (mode color over the existing smear +
 // aura), so the moving parts are mixed toward white to actually read:
 // without a hot core the whole effect is invisible on top of the trail.
@@ -146,6 +154,28 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float dHead = length(vu - head);
         float headA = clamp(exp(-dHead / (unit * HEAD_RADIUS_PX)) * FX_HEAD_ALPHA * heat, 0.0, 1.0);
         newColor = mix(newColor, vec4(hotHead, 1.0), headA);
+
+        // --- 4) fresh-character pop: the glyph just printed at the previous
+        // cell gets a short white impact flash that eases upward into place
+        // (the terminal prints AT the cursor, then advances — so the new
+        // character is exactly at iPreviousCursor when iTimeCursorChange fires).
+        float pg = clamp(since / POP_TIME, 0.0, 1.0);
+        float popE = 1.0 - pow(1.0 - pg, 3.0);           // easeOutCubic 0 -> 1
+        float rise = (1.0 - popE) * POP_RISE_PX * unit;  // starts below, eases up
+        vec2 popCenter = centerCP - vec2(0.0, rise);
+
+        // Soft cell mask around the fresh glyph (feather hides aspect guess).
+        float sdfPop = getSdfRectangle(vu, popCenter, cur.zw * 0.5);
+        float maskPop = 1.0 - smoothstep(-unit * CELL_FEATHER_PX,
+                                         unit * CELL_FEATHER_PX, sdfPop);
+
+        // Only light up actual glyph pixels, not the cell background.
+        float luma = dot(fragColor.rgb, vec3(0.299, 0.587, 0.114));
+        float glyph = smoothstep(0.02, 0.15, luma);
+
+        float flash = pow(1.0 - pg, 1.5) * POP_FLASH * glyph;
+        newColor = mix(newColor, vec4(hotHead, 1.0),
+                       clamp(maskPop * flash, 0.0, 1.0));
     }
 
     fragColor = newColor;
