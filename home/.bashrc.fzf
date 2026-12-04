@@ -27,7 +27,7 @@ export FZF_DEFAULT_OPTS='
 --border=rounded
 --padding=0,1
 
---color=fg:#B8E8BC,bg:-1,fg+:#E8FFE9,bg+:#145C25,hl:#4ED66D,hl+:#7CFF88,border:#28402C,info:#4ED66D,prompt:#7CFF88,pointer:#63FF82,marker:#C9D66A,spinner:#63FF82,header:#5CCFCF
+--color=fg:#95C099,bg:-1,fg+:#ACE3AE,bg+:#23442B,hl:#70B480,hl+:#6ACD73,border:#2E3A30,info:#70B480,prompt:#6ACD73,pointer:#5AC870,marker:#9EA660,spinner:#5AC870,header:#79B2B2
 
 --preview="if file --mime-encoding -b -- {} | grep -qx binary; then file -- {}; else batcat --style=numbers --color=always -- {}; fi 2>/dev/null | head -300"
 --preview-window=right:50%:wrap
