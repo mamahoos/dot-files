@@ -17,30 +17,30 @@ colourful: true
 
 filekinds:
   normal:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
   directory:
-    foreground: "#63FF82"
+    foreground: "#5AC870"
     is_bold: true
   symlink:
-    foreground: "#5CCFCF"
+    foreground: "#79B2B2"
   pipe:
-    foreground: "#C9D66A"
+    foreground: "#9EA660"
   block_device:
-    foreground: "#70A5FF"
+    foreground: "#6289CB"
     is_bold: true
   char_device:
-    foreground: "#6FFFE9"
+    foreground: "#62CBBA"
     is_bold: true
   socket:
-    foreground: "#A66AD6"
+    foreground: "#8760A6"
     is_bold: true
   special:
-    foreground: "#C17CFF"
+    foreground: "#9E6ACD"
   executable:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
     is_bold: true
   mount_point:
-    foreground: "#63FF82"
+    foreground: "#5AC870"
     is_bold: true
     is_underline: true
 
@@ -50,35 +50,35 @@ filekinds:
 
 perms:
   user_read:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
   user_write:
-    foreground: "#E5F56B"
+    foreground: "#B5C160"
     is_bold: true
   user_execute_file:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
     is_bold: true
   user_execute_other:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
   group_read:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
   group_write:
-    foreground: "#C9D66A"
+    foreground: "#9EA660"
   group_execute:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
   other_read:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
     is_dimmed: true
   other_write:
-    foreground: "#C9D66A"
+    foreground: "#9EA660"
   other_execute:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
   special_user_file:
-    foreground: "#C17CFF"
+    foreground: "#9E6ACD"
     is_bold: true
   special_other:
-    foreground: "#A66AD6"
+    foreground: "#8760A6"
   attribute:
-    foreground: "#5CCFCF"
+    foreground: "#79B2B2"
 
 # ------------------------------------------------------------------------------
 # File sizes
@@ -86,35 +86,35 @@ perms:
 
 size:
   major:
-    foreground: "#E8FFE9"
+    foreground: "#ACE3AE"
     is_bold: true
   minor:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
   number_byte:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
   number_kilo:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
     is_bold: true
   number_mega:
-    foreground: "#C9D66A"
+    foreground: "#9EA660"
     is_bold: true
   number_giga:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
     is_bold: true
   number_huge:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
     is_bold: true
   unit_byte:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
     is_dimmed: true
   unit_kilo:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
   unit_mega:
-    foreground: "#C9D66A"
+    foreground: "#9EA660"
   unit_giga:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
   unit_huge:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
 
 # ------------------------------------------------------------------------------
 # Users and groups
@@ -122,20 +122,20 @@ size:
 
 users:
   user_you:
-    foreground: "#7CFF88"
+    foreground: "#6ACD73"
     is_bold: true
   user_root:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
     is_bold: true
   user_other:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
   group_yours:
-    foreground: "#7CFF88"
+    foreground: "#6ACD73"
     is_bold: true
   group_other:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
   group_root:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
 
 # ------------------------------------------------------------------------------
 # Links
@@ -143,9 +143,9 @@ users:
 
 links:
   normal:
-    foreground: "#5CCFCF"
+    foreground: "#79B2B2"
   multi_link_file:
-    foreground: "#70A5FF"
+    foreground: "#6289CB"
     is_bold: true
 
 # ------------------------------------------------------------------------------
@@ -154,36 +154,36 @@ links:
 
 git:
   new:
-    foreground: "#63FF82"
+    foreground: "#5AC870"
     is_bold: true
   modified:
-    foreground: "#E5F56B"
+    foreground: "#B5C160"
     is_bold: true
   deleted:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
     is_bold: true
   renamed:
-    foreground: "#5CCFCF"
+    foreground: "#79B2B2"
   typechange:
-    foreground: "#C17CFF"
+    foreground: "#9E6ACD"
   ignored:
-    foreground: "#28402C"
+    foreground: "#2E3A30"
     is_dimmed: true
   conflicted:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
     is_bold: true
     is_underline: true
 
 git_repo:
   branch_main:
-    foreground: "#63FF82"
+    foreground: "#5AC870"
     is_bold: true
   branch_other:
-    foreground: "#5CCFCF"
+    foreground: "#79B2B2"
   git_clean:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
   git_dirty:
-    foreground: "#E5F56B"
+    foreground: "#B5C160"
     is_bold: true
 
 # ------------------------------------------------------------------------------
@@ -192,15 +192,15 @@ git_repo:
 
 security_context:
   colon:
-    foreground: "#28402C"
+    foreground: "#2E3A30"
   user:
-    foreground: "#5CCFCF"
+    foreground: "#79B2B2"
   role:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
   typ:
-    foreground: "#C9D66A"
+    foreground: "#9EA660"
   range:
-    foreground: "#6FFFE9"
+    foreground: "#62CBBA"
 
 # ------------------------------------------------------------------------------
 # File categories
@@ -208,32 +208,32 @@ security_context:
 
 file_type:
   image:
-    foreground: "#A66AD6"
+    foreground: "#8760A6"
   video:
-    foreground: "#C17CFF"
+    foreground: "#9E6ACD"
     is_bold: true
   music:
-    foreground: "#5CCFCF"
+    foreground: "#79B2B2"
   lossless:
-    foreground: "#6FFFE9"
+    foreground: "#62CBBA"
     is_bold: true
   crypto:
-    foreground: "#E5F56B"
+    foreground: "#B5C160"
     is_bold: true
   document:
-    foreground: "#B8E8BC"
+    foreground: "#95C099"
   compressed:
-    foreground: "#FF6B6B"
+    foreground: "#CA5F5F"
   temp:
-    foreground: "#28402C"
+    foreground: "#2E3A30"
     is_dimmed: true
   compiled:
-    foreground: "#C9D66A"
+    foreground: "#9EA660"
   build:
-    foreground: "#70A5FF"
+    foreground: "#6289CB"
     is_bold: true
   source:
-    foreground: "#4ED66D"
+    foreground: "#70B480"
     is_bold: true
 
 # ------------------------------------------------------------------------------
@@ -241,42 +241,42 @@ file_type:
 # ------------------------------------------------------------------------------
 
 punctuation:
-  foreground: "#B8E8BC"
+  foreground: "#95C099"
   is_dimmed: true
 
 date:
-  foreground: "#5CCFCF"
+  foreground: "#79B2B2"
 
 inode:
-  foreground: "#A66AD6"
+  foreground: "#8760A6"
 
 blocks:
-  foreground: "#6FFFE9"
+  foreground: "#62CBBA"
 
 header:
-  foreground: "#E8FFE9"
+  foreground: "#ACE3AE"
   is_bold: true
   is_underline: true
 
 octal:
-  foreground: "#C9D66A"
+  foreground: "#9EA660"
 
 flags:
-  foreground: "#70A5FF"
+  foreground: "#6289CB"
 
 symlink_path:
-  foreground: "#5CCFCF"
+  foreground: "#79B2B2"
 
 control_char:
-  foreground: "#FF6B6B"
+  foreground: "#CA5F5F"
   is_bold: true
 
 broken_symlink:
-  foreground: "#FF6B6B"
+  foreground: "#CA5F5F"
   is_bold: true
 
 broken_path_overlay:
-  foreground: "#FF6B6B"
+  foreground: "#CA5F5F"
   is_underline: true
 
 # ------------------------------------------------------------------------------
@@ -286,33 +286,33 @@ broken_path_overlay:
 filenames:
   Dockerfile:
     filename:
-      foreground: "#6FFFE9"
+      foreground: "#62CBBA"
       is_bold: true
   Makefile:
     filename:
-      foreground: "#E5F56B"
+      foreground: "#B5C160"
       is_bold: true
   Justfile:
     filename:
-      foreground: "#E5F56B"
+      foreground: "#B5C160"
       is_bold: true
   .env:
     filename:
-      foreground: "#E5F56B"
+      foreground: "#B5C160"
       is_bold: true
   .gitignore:
     filename:
-      foreground: "#A66AD6"
+      foreground: "#8760A6"
   .gitmodules:
     filename:
-      foreground: "#A66AD6"
+      foreground: "#8760A6"
   Cargo.toml:
     filename:
-      foreground: "#FF6B6B"
+      foreground: "#CA5F5F"
       is_bold: true
   Cargo.lock:
     filename:
-      foreground: "#FF6B6B"
+      foreground: "#CA5F5F"
 
 # ------------------------------------------------------------------------------
 # Extension overrides
@@ -321,94 +321,94 @@ filenames:
 extensions:
   # Source code
   py:
-    filename: {foreground: "#63FF82"}
+    filename: {foreground: "#5AC870"}
   sh:
-    filename: {foreground: "#63FF82"}
+    filename: {foreground: "#5AC870"}
   bash:
-    filename: {foreground: "#63FF82"}
+    filename: {foreground: "#5AC870"}
   go:
-    filename: {foreground: "#6FFFE9"}
+    filename: {foreground: "#62CBBA"}
   rs:
-    filename: {foreground: "#FF6B6B"}
+    filename: {foreground: "#CA5F5F"}
   c:
-    filename: {foreground: "#70A5FF"}
+    filename: {foreground: "#6289CB"}
   h:
-    filename: {foreground: "#70A5FF"}
+    filename: {foreground: "#6289CB"}
   cpp:
-    filename: {foreground: "#70A5FF"}
+    filename: {foreground: "#6289CB"}
   js:
-    filename: {foreground: "#E5F56B"}
+    filename: {foreground: "#B5C160"}
   ts:
-    filename: {foreground: "#70A5FF"}
+    filename: {foreground: "#6289CB"}
   jsx:
-    filename: {foreground: "#5CCFCF"}
+    filename: {foreground: "#79B2B2"}
   tsx:
-    filename: {foreground: "#5CCFCF"}
+    filename: {foreground: "#79B2B2"}
 
   # Configuration and structured data
   yaml:
-    filename: {foreground: "#C9D66A"}
+    filename: {foreground: "#9EA660"}
   yml:
-    filename: {foreground: "#C9D66A"}
+    filename: {foreground: "#9EA660"}
   toml:
-    filename: {foreground: "#C17CFF"}
+    filename: {foreground: "#9E6ACD"}
   json:
-    filename: {foreground: "#E5F56B"}
+    filename: {foreground: "#B5C160"}
   xml:
-    filename: {foreground: "#5CCFCF"}
+    filename: {foreground: "#79B2B2"}
   conf:
-    filename: {foreground: "#B8E8BC"}
+    filename: {foreground: "#95C099"}
   ini:
-    filename: {foreground: "#B8E8BC"}
+    filename: {foreground: "#95C099"}
   env:
-    filename: {foreground: "#E5F56B"}
+    filename: {foreground: "#B5C160"}
 
   # Documentation
   md:
-    filename: {foreground: "#6FFFE9"}
+    filename: {foreground: "#62CBBA"}
   rst:
-    filename: {foreground: "#6FFFE9"}
+    filename: {foreground: "#62CBBA"}
   txt:
-    filename: {foreground: "#B8E8BC"}
+    filename: {foreground: "#95C099"}
 
   # Logs and data
   log:
-    filename: {foreground: "#C9D66A"}
+    filename: {foreground: "#9EA660"}
   csv:
-    filename: {foreground: "#4ED66D"}
+    filename: {foreground: "#70B480"}
   sql:
-    filename: {foreground: "#70A5FF"}
+    filename: {foreground: "#6289CB"}
 
   # Archives and packages
   zip:
-    filename: {foreground: "#FF6B6B"}
+    filename: {foreground: "#CA5F5F"}
   tar:
-    filename: {foreground: "#FF6B6B"}
+    filename: {foreground: "#CA5F5F"}
   gz:
-    filename: {foreground: "#FF6B6B"}
+    filename: {foreground: "#CA5F5F"}
   xz:
-    filename: {foreground: "#FF6B6B"}
+    filename: {foreground: "#CA5F5F"}
   7z:
-    filename: {foreground: "#FF6B6B"}
+    filename: {foreground: "#CA5F5F"}
   deb:
-    filename: {foreground: "#FF6B6B"}
+    filename: {foreground: "#CA5F5F"}
 
   # Media
   png:
-    filename: {foreground: "#A66AD6"}
+    filename: {foreground: "#8760A6"}
   jpg:
-    filename: {foreground: "#A66AD6"}
+    filename: {foreground: "#8760A6"}
   jpeg:
-    filename: {foreground: "#A66AD6"}
+    filename: {foreground: "#8760A6"}
   webp:
-    filename: {foreground: "#A66AD6"}
+    filename: {foreground: "#8760A6"}
   svg:
-    filename: {foreground: "#A66AD6"}
+    filename: {foreground: "#8760A6"}
   mp4:
-    filename: {foreground: "#C17CFF"}
+    filename: {foreground: "#9E6ACD"}
   mkv:
-    filename: {foreground: "#C17CFF"}
+    filename: {foreground: "#9E6ACD"}
   mp3:
-    filename: {foreground: "#5CCFCF"}
+    filename: {foreground: "#79B2B2"}
   flac:
-    filename: {foreground: "#6FFFE9"}
+    filename: {foreground: "#62CBBA"}
