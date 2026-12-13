@@ -8,7 +8,7 @@ Versioned Linux configs I use day to day.
 
 | Path | Contents |
 | --- | --- |
-| `home/` | Bash, git, Cursor (rules, agents, skills) |
+| `home/` | Bash, Vim, git, Cursor (rules, agents, skills) |
 | `config/` | bat, btop, htop, tmux, ghostty, bash-completion |
 | `install.sh` | Symlink `home/` and `config/` into place |
 
@@ -18,7 +18,7 @@ Versioned Linux configs I use day to day.
 .
 ├── home/
 │   ├── .bashrc, .bashrc.bicon, .bashrc.tools, .bashrc.ghostty, .bash_prompt, .bash_aliases, .bash_functions, .inputrc
-│   ├── .gitconfig, .gitmessage
+│   ├── .vimrc, .gitconfig, .gitmessage
 │   └── .cursor/
 │       ├── agents/
 │       ├── rules/
