@@ -90,6 +90,7 @@ alias codehere='code -a .'
 alias wget='wget --content-disposition'
 
 alias myip='curl -s ifconfig.me'
+alias myip2='dig +short myip.opendns.com @resolver1.opendns.com'
 alias ports='ss -tulpen'
 alias pingg='ping google.com'
 alias sniff='sudo tcpdump -i any -n'
