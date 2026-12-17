@@ -66,6 +66,7 @@ alias sl='sl -lae'
 # Persian keyboard mistakes
 alias زمس='clear'
 alias زمثشق='clear'
+alias زی='cd'
 
 # ==============================================================================
 # GPG
