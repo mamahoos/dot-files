@@ -13,7 +13,7 @@
 // Everforest Dark "medium" contrast applies when the Everforest theme is
 // selected; no colorTheme is forced, so the default theme stays in charge.
 // ======================================================================
-"everforest.darkContrast": "medium",
+"everforest.darkContrast": "hard",
 "editor.fontFamily": "JetBrains Mono",
 "editor.inlineSuggest.enabled": false,
 
@@ -154,5 +154,10 @@
     "**/.forgejo/workflows/*.yml",
     "**/.forgejo/workflows/*.yaml"
 ],
-"redhat.telemetry.enabled": true
+"redhat.telemetry.enabled": true,
+"workbench.colorTheme": "Dobri Next -C08- Darcula",
+"everforest.darkCursor": "green",
+"everforest.darkSelection": "purple",
+"everforest.highContrast": true,
+"everforest.diagnosticTextBackgroundOpacity": "12.5%"
 }
