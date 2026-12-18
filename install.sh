@@ -119,12 +119,24 @@ _link_home_tree() {
 }
 
 _link_config_tree() {
+  local entry name
+
   if [[ ! -d "$CONFIG_SRC" ]]; then
     return 0
   fi
 
   mkdir -p "$TARGET_CONFIG"
-  _link_children "$CONFIG_SRC" "$TARGET_CONFIG"
+  shopt -s nullglob dotglob
+  for entry in "$CONFIG_SRC"/*; do
+    name="$(basename "$entry")"
+    # VS Code settings go to ~/.config/Code/User via _link_vscode.
+    if [[ "$name" == "vscode" ]]; then
+      continue
+    fi
+
+    _link_one "$entry" "$TARGET_CONFIG/$name"
+  done
+  shopt -u nullglob dotglob
 }
 
 _link_config_tree_shell_only() {
@@ -138,7 +150,7 @@ _link_config_tree_shell_only() {
   shopt -s nullglob dotglob
   for entry in "$CONFIG_SRC"/*; do
     name="$(basename "$entry")"
-    if [[ "$name" == "ghostty" ]]; then
+    if [[ "$name" == "ghostty" || "$name" == "vscode" ]]; then
       continue
     fi
     _link_one "$entry" "$TARGET_CONFIG/$name"
@@ -160,6 +172,20 @@ _link_ghostty_icon() {
     dest="$TARGET_DATA/icons/hicolor/${sz}x${sz}/apps/$name"
     _link_one "$src" "$dest"
   done
+}
+
+# VS Code reads ~/.config/Code/User/settings.json (honors XDG_CONFIG_HOME),
+# not ~/.config/vscode — link the file, never the directory.
+_link_vscode() {
+  local src="$CONFIG_SRC/vscode/settings.json"
+  local dest="$TARGET_CONFIG/Code/User/settings.json"
+
+  if [[ ! -f "$src" ]]; then
+    _link_error "source missing: $src"
+    return 1
+  fi
+
+  _link_one "$src" "$dest"
 }
 
 _link_shell_only() {
@@ -233,6 +259,7 @@ main() {
     _link_home_tree
     _link_config_tree
     _link_ghostty_icon
+    _link_vscode
     printf 'linked dotfiles from %s\n' "$REPO_ROOT"
   fi
 
