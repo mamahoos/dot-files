@@ -1,0 +1,158 @@
+// ======================================================================
+// ~/.config/Code/User/settings.json
+// ----------------------------------------------------------------------
+// Minimal distraction-free VS Code: Vim keys, quiet UI, no AI features.
+// install.sh symlinks this file to ~/.config/Code/User/settings.json.
+// Keep machine-specific data (SSH hosts, accounts, secrets) out of here.
+// ======================================================================
+{
+
+// ======================================================================
+// Appearance
+// ----------------------------------------------------------------------
+// Everforest Dark "medium" contrast applies when the Everforest theme is
+// selected; no colorTheme is forced, so the default theme stays in charge.
+// ======================================================================
+"everforest.darkContrast": "medium",
+"editor.fontFamily": "JetBrains Mono",
+"editor.inlineSuggest.enabled": false,
+
+// ======================================================================
+// Reduce UI noise
+// ----------------------------------------------------------------------
+// Minimap, breadcrumbs, sticky scroll, lightbulb, parameter hints and
+// hover popups are off; diagnostics and the completion widget (Ctrl+Space)
+// stay on.
+// ======================================================================
+"editor.minimap.enabled": false,
+"breadcrumbs.enabled": false,
+"editor.stickyScroll.enabled": false,
+"workbench.tree.enableStickyScroll": false,
+"editor.lightbulb.enabled": "off",
+"editor.parameterHints.enabled": false,
+"editor.hover.enabled": "off",
+"window.commandCenter": false,
+"workbench.layoutControl.enabled": false,
+"workbench.startupEditor": "none",
+"workbench.tips.enabled": false,
+"update.showReleaseNotes": false,
+"extensions.ignoreRecommendations": true,
+"extensions.showRecommendationsOnlyOnDemand": true,
+
+// ======================================================================
+// Vim
+// ----------------------------------------------------------------------
+// Space leader, system clipboard, search highlight + incremental search,
+// smart relative line numbers. Everything else is vscodevim default.
+// ======================================================================
+"vim.leader": "<space>",
+"vim.useSystemClipboard": true,
+"vim.hlsearch": true,
+"vim.incsearch": true,
+"vim.smartRelativeLine": true,
+
+// ======================================================================
+// Git (preserved)
+// ----------------------------------------------------------------------
+// Smart commit, autofetch, no sync confirmation, repositories found in
+// parent folders.
+// ======================================================================
+"git.openRepositoryInParentFolders": "always",
+"git.enableSmartCommit": true,
+"git.autofetch": true,
+"git.confirmSync": false,
+
+// ======================================================================
+// Python (preserved)
+// ----------------------------------------------------------------------
+// Pylance as the language server with standard type checking, Ruff as
+// linter, env activation in the current terminal. The [python] block
+// tunes the editor per-language.
+// ======================================================================
+"python.languageServer": "Pylance",
+"python.terminal.activateEnvInCurrentTerminal": true,
+"python.analysis.typeCheckingMode": "standard",
+"python.analysis.supportAllPythonDocuments": true,
+"python.analysis.typeEvaluation.strictSetInference": true,
+"python.analysis.typeEvaluation.strictListInference": true,
+"python.analysis.typeEvaluation.strictDictionaryInference": true,
+"python.analysis.typeEvaluation.deprecateTypingAliases": true,
+"python.analysis.regenerateStdLibIndices": true,
+"python.analysis.enableEditableInstalls": false,
+"python.analysis.enableTroubleshootMissingImports": true,
+"python.analysis.importFormat": "relative",
+"ruff.lint.enable": true,
+"[python]": {
+    "diffEditor.ignoreTrimWhitespace": false,
+    "editor.defaultColorDecorators": "never",
+    "editor.formatOnType": true,
+    "editor.wordBasedSuggestions": "off"
+},
+
+// ======================================================================
+// Terminal (preserved)
+// ----------------------------------------------------------------------
+// Cascadia Mono + Vazirmatn, GPU acceleration off, no multiline-paste
+// warning.
+// ======================================================================
+"terminal.integrated.fontFamily": "Cascadia Mono, Vazirmatn FD, Consolas, Courier New, monospace",
+"terminal.integrated.gpuAcceleration": "off",
+"terminal.integrated.fontSize": 15,
+"terminal.integrated.lineHeight": 1.1,
+"terminal.integrated.smoothScrolling": true,
+"terminal.integrated.enableMultiLinePasteWarning": "never",
+
+// ======================================================================
+// Editor behavior (preserved)
+// ----------------------------------------------------------------------
+// Smooth caret/scroll, autosave afterDelay, file nesting patterns, no
+// confirm on delete/drag.
+// ======================================================================
+"editor.cursorSmoothCaretAnimation": "on",
+"editor.cursorBlinking": "smooth",
+"editor.smoothScrolling": true,
+"workbench.list.smoothScrolling": true,
+"editor.largeFileOptimizations": false,
+"editor.unicodeHighlight.ambiguousCharacters": false,
+"editor.unicodeHighlight.includeStrings": false,
+"files.autoSave": "afterDelay",
+"files.associations": {
+    "*.py": "python"
+},
+"explorer.confirmDelete": false,
+"explorer.confirmDragAndDrop": false,
+"explorer.fileNesting.patterns": {
+    "*.ts": "${capture}.js",
+    "*.js": "${capture}.js.map, ${capture}.min.js, ${capture}.d.ts",
+    "*.jsx": "${capture}.js",
+    "*.tsx": "${capture}.ts",
+    "tsconfig.json": "tsconfig.*.json",
+    "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb",
+    "Cargo.toml": "Cargo.lock",
+    "*.sqlite": "${capture}.${extname}-*",
+    "*.db": "${capture}.${extname}-*",
+    "*.sqlite3": "${capture}.${extname}-*",
+    "*.db3": "${capture}.${extname}-*",
+    "*.sdb": "${capture}.${extname}-*",
+    "*.s3db": "${capture}.${extname}-*"
+},
+"workbench.editor.empty.hint": "text",
+"window.confirmSaveUntitledWorkspace": false,
+"security.workspace.trust.untrustedFiles": "open",
+
+// ======================================================================
+// YAML / GitHub Actions (preserved)
+// ----------------------------------------------------------------------
+// Schema detection limited to CI workflow files; Red Hat telemetry
+// toggle for the YAML extension.
+// ======================================================================
+"yaml.disableSchemaDetection": [
+    "**/.github/workflows/*.yml",
+    "**/.github/workflows/*.yaml",
+    "**/.gitea/workflows/*.yml",
+    "**/.gitea/workflows/*.yaml",
+    "**/.forgejo/workflows/*.yml",
+    "**/.forgejo/workflows/*.yaml"
+],
+"redhat.telemetry.enabled": true
+}

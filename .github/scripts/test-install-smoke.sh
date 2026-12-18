@@ -144,13 +144,25 @@ main() {
 
   for config_entry in "${config_entries[@]}"; do
     config_name="$(basename "$config_entry")"
-    if [[ "$config_name" == "ghostty" ]]; then
+    if [[ "$config_name" == "ghostty" || "$config_name" == "vscode" ]]; then
       continue
     fi
     _smoke_assert_link "$dest_shell/.config/$config_name" "$config_entry"
   done
   if [[ -e "$dest_shell/.config/ghostty" ]]; then
     _smoke_error "--shell-only linked Ghostty config"
+    return 1
+  fi
+  if [[ -e "$dest_shell/.config/vscode" || -e "$dest_shell/.config/Code" ]]; then
+    _smoke_error "--shell-only linked VS Code config"
+    return 1
+  fi
+
+  _smoke_assert_link \
+    "$dest_config/Code/User/settings.json" \
+    "$REPO_ROOT/config/vscode/settings.json"
+  if [[ -e "$dest_config/vscode" ]]; then
+    _smoke_error "linked config/vscode as ~/.config/vscode"
     return 1
   fi
 

@@ -9,7 +9,7 @@ Versioned Linux configs I use day to day.
 | Path | Contents |
 | --- | --- |
 | `home/` | Bash, Vim, git, Cursor (rules, agents, skills) |
-| `config/` | bat, btop, htop, tmux, ghostty, glow, bash-completion |
+| `config/` | bat, btop, htop, tmux, ghostty, glow, bash-completion, vscode |
 | `install.sh` | Symlink `home/` and `config/` into place |
 
 ## Structure
@@ -33,6 +33,8 @@ Versioned Linux configs I use day to day.
 │   │   └── styles/ghostty-green.json
 │   ├── htop/
 │   ├── tmux/
+│   ├── vscode/
+│   │   └── settings.json     # → ~/.config/Code/User/settings.json
 │   └── ghostty/
 ├── install.sh
 ├── Makefile          # local stand-ins for CI (`make help`)
@@ -54,7 +56,7 @@ make install
 | `make install-shell-only` | Shell + most `config/` — **no** `.gitconfig` / `.gitmessage` (safe for shared hosts / friends) |
 | `make install-shell-with-git` | Shell-only **plus** your git identity (machine that should commit as you) |
 
-`.cursor` children link individually into `~/.cursor/` so Cursor-managed paths are not replaced wholesale.
+`.cursor` children link individually into `~/.cursor/` so Cursor-managed paths are not replaced wholesale. `config/vscode/` is never linked as a directory — only `settings.json` → `~/.config/Code/User/settings.json`, because that is the path VS Code actually reads.
 
 ## Shell completions
 
