@@ -161,6 +161,9 @@ main() {
   _smoke_assert_link \
     "$dest_config/Code/User/settings.json" \
     "$REPO_ROOT/config/vscode/settings.json"
+  _smoke_assert_link \
+    "$dest_config/Code/User/keybindings.json" \
+    "$REPO_ROOT/config/vscode/keybindings.json"
   if [[ -e "$dest_config/vscode" ]]; then
     _smoke_error "linked config/vscode as ~/.config/vscode"
     return 1

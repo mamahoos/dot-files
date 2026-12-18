@@ -1,0 +1,18 @@
+// ======================================================================
+// ~/.config/Code/User/keybindings.json
+// ----------------------------------------------------------------------
+// Unbind GlassIt-VSC shortcuts so Ctrl+Alt+Z / Ctrl+Alt+C stay free.
+// The extension (s-nlf-fh.glassit) registers them as glassit.increase /
+// glassit.decrease; a leading "-" removes a default binding.
+// install.sh symlinks this file next to settings.json.
+// ======================================================================
+[
+    {
+        "key": "ctrl+alt+z",
+        "command": "-glassit.increase"
+    },
+    {
+        "key": "ctrl+alt+c",
+        "command": "-glassit.decrease"
+    }
+]

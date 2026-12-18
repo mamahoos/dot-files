@@ -174,18 +174,22 @@ _link_ghostty_icon() {
   done
 }
 
-# VS Code reads ~/.config/Code/User/settings.json (honors XDG_CONFIG_HOME),
-# not ~/.config/vscode — link the file, never the directory.
+# VS Code reads ~/.config/Code/User/{settings,keybindings}.json (honors
+# XDG_CONFIG_HOME), not ~/.config/vscode — link the files, never the dir.
 _link_vscode() {
-  local src="$CONFIG_SRC/vscode/settings.json"
-  local dest="$TARGET_CONFIG/Code/User/settings.json"
+  local name src dest
 
-  if [[ ! -f "$src" ]]; then
-    _link_error "source missing: $src"
-    return 1
-  fi
+  for name in settings.json keybindings.json; do
+    src="$CONFIG_SRC/vscode/$name"
+    dest="$TARGET_CONFIG/Code/User/$name"
 
-  _link_one "$src" "$dest"
+    if [[ ! -f "$src" ]]; then
+      _link_error "source missing: $src"
+      return 1
+    fi
+
+    _link_one "$src" "$dest"
+  done
 }
 
 _link_shell_only() {
