@@ -1,0 +1,15 @@
+# Glow — mamahoos
+# Custom Glamour stylesheet follows the Ghostty Green palette.
+style: "~/.config/glow/styles/ghostty-green.json"
+
+# Keep the reader calm and keyboard-first.
+mouse: false
+pager: true
+width: 0
+all: false
+showLineNumbers: false
+preserveNewLines: false
+
+# Avoid unsolicited remote image requests in Markdown documents.
+images: false
+loadRemoteImages: false

@@ -9,7 +9,7 @@ Versioned Linux configs I use day to day.
 | Path | Contents |
 | --- | --- |
 | `home/` | Bash, Vim, git, Cursor (rules, agents, skills) |
-| `config/` | bat, btop, htop, tmux, ghostty, bash-completion |
+| `config/` | bat, btop, htop, tmux, ghostty, glow, bash-completion |
 | `install.sh` | Symlink `home/` and `config/` into place |
 
 ## Structure
@@ -28,6 +28,9 @@ Versioned Linux configs I use day to day.
 │   │   └── completions/
 │   ├── bat/
 │   ├── btop/
+│   ├── glow/
+│   │   ├── glow.yml
+│   │   └── styles/ghostty-green.json
 │   ├── htop/
 │   ├── tmux/
 │   └── ghostty/
@@ -65,6 +68,14 @@ make completions
 
 `poe` is vendored as-is because it has no stable generator.
 
+## Glow
+
+Glow's configuration lives in `config/glow/` and is linked to `~/.config/glow/` by the normal config-tree installer.
+
+The custom Glamour stylesheet, `styles/ghostty-green.json`, follows the terminal palette without turning Markdown into monochrome green: muted forest and mint tones carry structure, amber and gold distinguish emphasis and syntax, and aqua, blue, and lavender provide restrained secondary accents. Code blocks use an explicit syntax palette; no external theme or remote image loading is required.
+
+The config keeps Glow keyboard-first, uses the system pager for individual Markdown files, lets the terminal determine the wrapping width, and disables image rendering and remote image fetching.
+
 ## Local checks
 
 Same commands CI runs locally. `make` prints targets; `make check` runs the full set (ShellCheck, shfmt, install smoke/idempotent, skills drift).
@@ -82,7 +93,7 @@ CI already runs [Gitleaks](https://github.com/gitleaks/gitleaks) on every push/P
 make pre-commit-install   # or: pre-commit install
 ```
 
-After that, every `git commit` runs the configured hooks on **staged** changes (Gitleaks, ShellCheck `-S error` except `home/.cursor/skills/`, shfmt `-d -i 2` on `install.sh` and `.github/scripts/`, actionlint on `.github/workflows/`). Skip one hook with `SKIP=gitleaks git commit …`. Manual full-tree scan: `make gitleaks` or `pre-commit run <hook> --all-files`.
+After that, every `git commit` runs the configured hooks on **staged** files (Gitleaks, ShellCheck `-S error` except `home/.cursor/skills/`, shfmt `-d -i 2` on `install.sh` and `.github/scripts/`, actionlint on `.github/workflows/`). Skip one hook with `SKIP=gitleaks git commit …`. Manual full-tree scan: `make gitleaks` or `pre-commit run <hook> --all-files`.
 
 ## Cursor skills
 
@@ -96,7 +107,7 @@ Skills under `home/.cursor/skills/` come from versioned upstreams (see `.github/
 | `home/.cursor/skills/resume-builder/` | [dabydat/resume-builder-skill](https://github.com/dabydat/resume-builder-skill) ([MIT](https://github.com/dabydat/resume-builder-skill/blob/master/LICENSE)) | `skill/` | `disable-model-invocation: true` |
 | `home/.cursor/skills/find-skills/` | [vercel-labs/skills](https://github.com/vercel-labs/skills) ([MIT](https://github.com/vercel-labs/skills/blob/main/LICENSE)) | `skills/find-skills/` | `disable-model-invocation: true` |
 | `home/.cursor/skills/*` (mattpocock set) | [mattpocock/skills](https://github.com/mattpocock/skills) ([MIT](https://github.com/mattpocock/skills/blob/main/LICENSE)) | `skills/engineering/`, `skills/productivity/` | `disable-model-invocation: true` |
-| `home/.cursor/skills/*` (anthropics example set) | [anthropics/skills](https://github.com/anthropics/skills) ([Apache 2.0](https://github.com/anthropics/skills/blob/main/skills/frontend-design/LICENSE.txt)) | `skills/` | `disable-model-invocation: true`; skip `docx`/`pdf`/`pptx`/`xlsx` (source-available, not OSS) |
+| `home/.cursor/skills/*` (anthropics example set) | [anthropics/skills](https://github.com/anthropics/skills) ([Apache 2.0](https://github.com/anthropics/skills/blob/main/LICENSE)) | `skills/` | `disable-model-invocation: true`; skip `docx`/`pdf`/`pptx`/`xlsx` (source-available, not OSS) |
 | `home/.cursor/skills/k6*` | [grafana/skills](https://github.com/grafana/skills) ([Apache 2.0](https://github.com/grafana/skills/blob/main/LICENSE)) | `skills/grafana-k6/` | `disable-model-invocation: true` |
 
 Rules and any skill dirs not listed above are mine (unmanaged by sync).
