@@ -162,7 +162,7 @@
 // ----------------------------------------------------------------------
 // Quiet auto-hiding activity bar, output panel shown quietly, no initial
 // terminal hint, images in the terminal, default window profile,
-// title-bar editor actions, glass overlay opacity.
+// title-bar editor actions, Ghostty-matched frosted-glass opacity.
 // ======================================================================
 "terminal.integrated.initialHint": false,
 "terminal.integrated.enableImages": true,
@@ -173,5 +173,9 @@
     "workbench.panel.output": true
 },
 "workbench.editor.editorActionsLocation": "titleBar",
-"glassit.alpha": 250
+
+// Glass: match Ghostty's 0.83 background opacity.
+// vscode-blur-linux handles blur; do not keep GlassIt enabled alongside it.
+"vscode-blur-linux.opacity": 83,
+"vscode-blur-linux.blur": true
 }
