@@ -9,7 +9,7 @@ Versioned Linux configs I use day to day.
 | Path | Contents |
 | --- | --- |
 | `home/` | Bash, Vim, git, Cursor (rules, agents, skills) |
-| `config/` | bat, btop, htop, tmux, ghostty, bash-completion |
+| `config/` | bat, btop, htop, tmux, ghostty, glow, bash-completion |
 | `install.sh` | Symlink `home/` and `config/` into place |
 
 ## Structure
@@ -28,6 +28,9 @@ Versioned Linux configs I use day to day.
 │   │   └── completions/
 │   ├── bat/
 │   ├── btop/
+│   ├── glow/
+│   │   ├── glow.yml
+│   │   └── styles/ghostty-green.json
 │   ├── htop/
 │   ├── tmux/
 │   └── ghostty/
@@ -64,6 +67,14 @@ make completions
 ```
 
 `poe` is vendored as-is because it has no stable generator.
+
+## Glow
+
+Glow's configuration lives in `config/glow/` and is linked to `~/.config/glow/` by the normal config-tree installer.
+
+The custom Glamour stylesheet, `styles/ghostty-green.json`, follows the terminal palette without turning Markdown into monochrome green: muted forest and mint tones carry structure, amber and gold distinguish emphasis and syntax, and aqua, blue, and lavender provide restrained secondary accents. Code blocks use an explicit syntax palette; no external theme or remote image loading is required.
+
+The config keeps Glow keyboard-first, uses the system pager for individual Markdown files, lets the terminal determine the wrapping width, and disables image rendering and remote image fetching.
 
 ## Local checks
 

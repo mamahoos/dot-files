@@ -1,0 +1,216 @@
+{
+  "document": {
+    "block_prefix": "\n",
+    "block_suffix": "\n",
+    "color": "#B8E8BC",
+    "margin": 2
+  },
+  "paragraph": {
+    "margin": 1
+  },
+  "heading": {
+    "block_suffix": "\n",
+    "color": "#83A477",
+    "bold": true
+  },
+  "h1": {
+    "color": "#D6BD78",
+    "bold": true
+  },
+  "h2": {
+    "prefix": "▌ ",
+    "color": "#D9A066"
+  },
+  "h3": {
+    "prefix": "┃ ",
+    "color": "#82B7A7"
+  },
+  "h4": {
+    "prefix": "│ ",
+    "color": "#B39ABF"
+  },
+  "h5": {
+    "prefix": "┆ ",
+    "color": "#C9D66A"
+  },
+  "h6": {
+    "prefix": "┊ ",
+    "color": "#A7BE85",
+    "bold": false
+  },
+  "block_quote": {
+    "color": "#C9D66A",
+    "italic": true,
+    "indent": 1,
+    "indent_token": "│ "
+  },
+  "list": {
+    "level_indent": 2
+  },
+  "item": {
+    "block_prefix": "• "
+  },
+  "enumeration": {
+    "block_prefix": ". "
+  },
+  "task": {
+    "ticked": "✓ ",
+    "unticked": "○ "
+  },
+  "text": {
+    "color": "#B8E8BC"
+  },
+  "strong": {
+    "bold": true,
+    "color": "#E8FFE9"
+  },
+  "emph": {
+    "italic": true,
+    "color": "#D9A066"
+  },
+  "strikethrough": {
+    "crossed_out": true,
+    "color": "#718A72"
+  },
+  "link": {
+    "color": "#70A5FF",
+    "underline": true
+  },
+  "link_text": {
+    "color": "#82B7A7",
+    "bold": true
+  },
+  "image": {
+    "color": "#D9A066"
+  },
+  "image_text": {
+    "color": "#8FAE8B",
+    "format": "Image: {{.text}}"
+  },
+  "code": {
+    "prefix": " ",
+    "suffix": " ",
+    "color": "#E8FFE9",
+    "background_color": "#173A22"
+  },
+  "code_block": {
+    "color": "#B8E8BC",
+    "margin": 1,
+    "chroma": {
+      "text": {
+        "color": "#B8E8BC"
+      },
+      "error": {
+        "color": "#FFE9E9",
+        "background_color": "#A63D40"
+      },
+      "comment": {
+        "color": "#718A72",
+        "italic": true
+      },
+      "comment_preproc": {
+        "color": "#D9A066"
+      },
+      "keyword": {
+        "color": "#D9A066",
+        "bold": true
+      },
+      "keyword_reserved": {
+        "color": "#C9D66A"
+      },
+      "keyword_namespace": {
+        "color": "#82B7A7"
+      },
+      "keyword_type": {
+        "color": "#83A477"
+      },
+      "operator": {
+        "color": "#D6BD78"
+      },
+      "punctuation": {
+        "color": "#A7BE85"
+      },
+      "name": {
+        "color": "#B8E8BC"
+      },
+      "name_builtin": {
+        "color": "#82B7A7"
+      },
+      "name_tag": {
+        "color": "#D9A066"
+      },
+      "name_attribute": {
+        "color": "#C9D66A"
+      },
+      "name_class": {
+        "color": "#D6BD78",
+        "bold": true
+      },
+      "name_constant": {
+        "color": "#B39ABF"
+      },
+      "name_decorator": {
+        "color": "#D9A066"
+      },
+      "name_exception": {
+        "color": "#D65C5C"
+      },
+      "name_function": {
+        "color": "#83A477"
+      },
+      "name_other": {
+        "color": "#B8E8BC"
+      },
+      "literal": {
+        "color": "#B8E8BC"
+      },
+      "literal_number": {
+        "color": "#D6BD78"
+      },
+      "literal_date": {
+        "color": "#82B7A7"
+      },
+      "literal_string": {
+        "color": "#D9A066"
+      },
+      "literal_string_escape": {
+        "color": "#C9D66A"
+      },
+      "generic_deleted": {
+        "color": "#D65C5C"
+      },
+      "generic_emph": {
+        "italic": true
+      },
+      "generic_inserted": {
+        "color": "#4ED66D"
+      },
+      "generic_strong": {
+        "bold": true
+      },
+      "generic_subheading": {
+        "color": "#D6BD78"
+      },
+      "background": {
+        "background_color": "#08110A"
+      }
+    }
+  },
+  "hr": {
+    "color": "#3B5A40",
+    "format": "\n────────────────────────────────────────\n"
+  },
+  "table": {
+    "margin": 1
+  },
+  "definition_list": {},
+  "definition_term": {
+    "color": "#D6BD78",
+    "bold": true
+  },
+  "definition_description": {
+    "block_prefix": "\n  "
+  },
+  "html_block": {},
+  "html_span": {}
+}
