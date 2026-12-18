@@ -34,8 +34,7 @@ Versioned Linux configs I use day to day.
 │   ├── htop/
 │   ├── tmux/
 │   ├── vscode/
-│   │   ├── settings.json     # → ~/.config/Code/User/settings.json
-│   │   └── extensions.txt    # extension allowlist (code --list-extensions)
+│   │   └── settings.json     # → ~/.config/Code/User/settings.json
 │   └── ghostty/
 ├── install.sh
 ├── Makefile          # local stand-ins for CI (`make help`)
