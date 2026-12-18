@@ -93,11 +93,11 @@
 // ======================================================================
 // Terminal (preserved)
 // ----------------------------------------------------------------------
-// Cascadia Mono + Vazirmatn, GPU acceleration off, no multiline-paste
+// Cascadia Mono + Vazirmatn, GPU acceleration on, no multiline-paste
 // warning.
 // ======================================================================
 "terminal.integrated.fontFamily": "Cascadia Mono, Vazirmatn FD, Consolas, Courier New, monospace",
-"terminal.integrated.gpuAcceleration": "off",
+"terminal.integrated.gpuAcceleration": "on",
 "terminal.integrated.fontSize": 15,
 "terminal.integrated.lineHeight": 1.1,
 "terminal.integrated.smoothScrolling": true,
@@ -176,6 +176,6 @@
 
 // Glass: match Ghostty's 0.83 background opacity.
 // vscode-blur-linux handles blur; do not keep GlassIt enabled alongside it.
-"vscode-blur-linux.opacity": 83,
+"vscode-blur-linux.opacity": 97,
 "vscode-blur-linux.blur": true
 }
