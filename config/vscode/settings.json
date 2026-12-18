@@ -159,5 +159,6 @@
 "everforest.darkCursor": "green",
 "everforest.darkSelection": "purple",
 "everforest.highContrast": true,
-"everforest.diagnosticTextBackgroundOpacity": "12.5%"
+"everforest.diagnosticTextBackgroundOpacity": "12.5%",
+"terminal.integrated.initialHint": false
 }
