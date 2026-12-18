@@ -93,7 +93,7 @@ CI already runs [Gitleaks](https://github.com/gitleaks/gitleaks) on every push/P
 make pre-commit-install   # or: pre-commit install
 ```
 
-After that, every `git commit` runs the configured hooks on **staged** files (Gitleaks, ShellCheck `-S error` except `home/.cursor/skills/`, shfmt `-d -i 2` on `install.sh` and `.github/scripts/`, actionlint on `.github/workflows/`). Skip one hook with `SKIP=gitleaks git commit …`. Manual full-tree scan: `make gitleaks` or `pre-commit run <hook> --all-files`.
+After that, every `git commit` runs the configured hooks on **staged** changes (Gitleaks, ShellCheck `-S error` except `home/.cursor/skills/`, shfmt `-d -i 2` on `install.sh` and `.github/scripts/`, actionlint on `.github/workflows/`). Skip one hook with `SKIP=gitleaks git commit …`. Manual full-tree scan: `make gitleaks` or `pre-commit run <hook> --all-files`.
 
 ## Cursor skills
 
@@ -107,7 +107,7 @@ Skills under `home/.cursor/skills/` come from versioned upstreams (see `.github/
 | `home/.cursor/skills/resume-builder/` | [dabydat/resume-builder-skill](https://github.com/dabydat/resume-builder-skill) ([MIT](https://github.com/dabydat/resume-builder-skill/blob/master/LICENSE)) | `skill/` | `disable-model-invocation: true` |
 | `home/.cursor/skills/find-skills/` | [vercel-labs/skills](https://github.com/vercel-labs/skills) ([MIT](https://github.com/vercel-labs/skills/blob/main/LICENSE)) | `skills/find-skills/` | `disable-model-invocation: true` |
 | `home/.cursor/skills/*` (mattpocock set) | [mattpocock/skills](https://github.com/mattpocock/skills) ([MIT](https://github.com/mattpocock/skills/blob/main/LICENSE)) | `skills/engineering/`, `skills/productivity/` | `disable-model-invocation: true` |
-| `home/.cursor/skills/*` (anthropics example set) | [anthropics/skills](https://github.com/anthropics/skills) ([Apache 2.0](https://github.com/anthropics/skills/blob/main/LICENSE)) | `skills/` | `disable-model-invocation: true`; skip `docx`/`pdf`/`pptx`/`xlsx` (source-available, not OSS) |
+| `home/.cursor/skills/*` (anthropics example set) | [anthropics/skills](https://github.com/anthropics/skills) ([Apache 2.0](https://github.com/anthropics/skills/blob/main/skills/frontend-design/LICENSE.txt)) | `skills/` | `disable-model-invocation: true`; skip `docx`/`pdf`/`pptx`/`xlsx` (source-available, not OSS) |
 | `home/.cursor/skills/k6*` | [grafana/skills](https://github.com/grafana/skills) ([Apache 2.0](https://github.com/grafana/skills/blob/main/LICENSE)) | `skills/grafana-k6/` | `disable-model-invocation: true` |
 
 Rules and any skill dirs not listed above are mine (unmanaged by sync).
