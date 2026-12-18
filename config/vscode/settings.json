@@ -10,10 +10,11 @@
 // ======================================================================
 // Appearance
 // ----------------------------------------------------------------------
-// Everforest Dark "medium" contrast applies when the Everforest theme is
-// selected; no colorTheme is forced, so the default theme stays in charge.
+// Dobri Next -C08- Darcula theme (sldobri.bunker) with the modern color
+// icon theme; JetBrains Mono in the editor.
 // ======================================================================
-"everforest.darkContrast": "hard",
+"workbench.colorTheme": "Dobri Next -C08- Darcula",
+"workbench.iconTheme": "vscode-modern-color-icons",
 "editor.fontFamily": "JetBrains Mono",
 "editor.inlineSuggest.enabled": false,
 
@@ -155,10 +156,22 @@
     "**/.forgejo/workflows/*.yaml"
 ],
 "redhat.telemetry.enabled": true,
-"workbench.colorTheme": "Dobri Next -C08- Darcula",
-"everforest.darkCursor": "green",
-"everforest.darkSelection": "purple",
-"everforest.highContrast": true,
-"everforest.diagnosticTextBackgroundOpacity": "12.5%",
-"terminal.integrated.initialHint": false
+
+// ======================================================================
+// Workbench extras
+// ----------------------------------------------------------------------
+// Quiet auto-hiding activity bar, output panel shown quietly, no initial
+// terminal hint, images in the terminal, default window profile,
+// title-bar editor actions, glass overlay opacity.
+// ======================================================================
+"terminal.integrated.initialHint": false,
+"terminal.integrated.enableImages": true,
+"window.newWindowProfile": "Default",
+"workbench.activityBar.autoHide": true,
+"workbench.activityBar.compact": true,
+"workbench.view.showQuietly": {
+    "workbench.panel.output": true
+},
+"workbench.editor.editorActionsLocation": "titleBar",
+"glassit.alpha": 250
 }
