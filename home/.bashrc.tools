@@ -72,7 +72,7 @@ export PATH=/home/mamahoos/.opencode/bin:$PATH
 # Golang
 # ======================================================================
 
-export PATH=$PATH:$(go env GOPATH)/bin
+export PATH="$PATH:${GOPATH:-$HOME/go}/bin"
 
 # ======================================================================
 # DIRENV
