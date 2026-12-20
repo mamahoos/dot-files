@@ -123,9 +123,9 @@ alias mv='mv -i'
 # SEARCH
 # ==============================================================================
 
-alias grep='grep --color=auto -n'
-alias fgrep='fgrep --color=auto -n'
-alias egrep='egrep --color=auto -n'
+alias grep='grep --color=auto'
+alias fgrep='grep -F --color=auto'
+alias egrep='grep -E --color=auto'
 alias f='find . -name'
 
 # ==============================================================================
