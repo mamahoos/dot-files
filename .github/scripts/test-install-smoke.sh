@@ -84,6 +84,19 @@ main() {
   fi
   _smoke_assert_link "$dest_home/.gnupg/gpg.conf" "$REPO_ROOT/home/.gnupg/gpg.conf"
 
+  # Links an older layout left behind are pruned; foreign dangling links stay.
+  ln -s "$REPO_ROOT/home/.bash_aliases" "$dest_home/.bash_aliases"
+  ln -s "$dest_home/not-ours" "$dest_home/.foreign-dangling"
+  "$INSTALL_SH" >/dev/null
+  if [[ -L "$dest_home/.bash_aliases" ]]; then
+    _smoke_error "stale link into the repo was not pruned"
+    return 1
+  fi
+  if [[ ! -L "$dest_home/.foreign-dangling" ]]; then
+    _smoke_error "pruned a dangling link that does not point into the repo"
+    return 1
+  fi
+
   dest_shell="$FAKE_ROOT/shell-home"
   mkdir -p "$dest_shell"
   DOTFILES_HOME="$dest_shell" XDG_CONFIG_HOME="$dest_shell/.config" "$INSTALL_SH" --shell-only >/dev/null

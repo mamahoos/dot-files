@@ -215,6 +215,28 @@ _link_git_identity() {
   done
 }
 
+# Remove links an older layout left behind: symlinks that point into this
+# repository but whose target no longer exists. Links to anywhere else, and
+# links that still resolve, are never touched.
+_prune_stale_links() {
+  local dir link target
+
+  for dir in "$TARGET_HOME" "$TARGET_CONFIG" "$TARGET_HOME/.cursor"; do
+    [[ -d "$dir" ]] || continue
+    while IFS= read -r -d '' link; do
+      target="$(readlink "$link")"
+      case "$target" in
+      "$REPO_ROOT"/*)
+        if [[ ! -e "$link" ]]; then
+          rm -- "$link"
+          printf 'pruned: %s\n' "$link"
+        fi
+        ;;
+      esac
+    done < <(find "$dir" -maxdepth 1 -type l -print0)
+  done
+}
+
 _parse_args() {
   while (($#)); do
     case "$1" in
@@ -257,12 +279,14 @@ main() {
     else
       printf 'linked shell dotfiles from %s (no git identity)\n' "$REPO_ROOT"
     fi
+    _prune_stale_links
   else
     mkdir -p "$TARGET_CONFIG"
     _link_home_tree
     _link_config_tree
     _link_ghostty_icon
     _link_vscode
+    _prune_stale_links
     printf 'linked dotfiles from %s\n' "$REPO_ROOT"
   fi
 
