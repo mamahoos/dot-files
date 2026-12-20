@@ -10,6 +10,7 @@ readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly INSTALL_SH="$REPO_ROOT/install.sh"
 
 FAKE_ROOT=''
+LOCAL_PROBE=''
 
 # ==============================================================================
 # LOGGING
@@ -26,6 +27,9 @@ _smoke_error() {
 _smoke_cleanup() {
   if [[ -n "$FAKE_ROOT" && -d "$FAKE_ROOT" ]]; then
     rm -rf "$FAKE_ROOT"
+  fi
+  if [[ -n "$LOCAL_PROBE" ]]; then
+    rm -f -- "$LOCAL_PROBE"
   fi
 }
 
@@ -70,7 +74,21 @@ main() {
   export DOTFILES_HOME="$dest_home"
   export XDG_CONFIG_HOME="$dest_config"
 
+  # A machine-local file inside the repo (ignored via *.local) must not be linked.
+  LOCAL_PROBE="$REPO_ROOT/home/.smoke-test.local"
+  if [[ -e "$LOCAL_PROBE" ]]; then
+    _smoke_error "refusing to overwrite $LOCAL_PROBE"
+    LOCAL_PROBE=''
+    return 1
+  fi
+  : >"$LOCAL_PROBE"
+
   "$INSTALL_SH"
+
+  if [[ -e "$dest_home/.smoke-test.local" ]]; then
+    _smoke_error "install linked a *.local file"
+    return 1
+  fi
 
   _smoke_assert_link "$dest_home/.bashrc" "$REPO_ROOT/home/.bashrc"
   _smoke_assert_link "$dest_config/bash" "$REPO_ROOT/config/bash"

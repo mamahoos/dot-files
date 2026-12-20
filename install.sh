@@ -98,6 +98,11 @@ _link_home_tree() {
       continue
     fi
 
+    # Machine-local files (ignored via *.local) are never installed.
+    if [[ "$name" == *.local ]]; then
+      continue
+    fi
+
     _link_one "$entry" "$TARGET_HOME/$name"
   done
   shopt -u nullglob dotglob
