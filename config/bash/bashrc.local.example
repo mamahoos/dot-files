@@ -1,0 +1,18 @@
+# ~/.bashrc.local -- machine-local overrides, sourced last by ~/.bashrc.
+# owner: machine   scope: interactive   portable: no   tracked: no
+#
+# Copy to ~/.bashrc.local and chmod 600. Keep it as a real file in $HOME:
+# it is never versioned, and install.sh never links *.local files.
+#
+# Allowed
+#   - facts that are true only on THIS machine (a path, a host role)
+#   - temporary overrides, with the date and the reason next to them
+# Not allowed
+#   - secrets: an exported token reaches every child process of the shell.
+#     Use direnv (.envrc.local in the project) or a secret manager instead.
+#   - settings you would also want on another machine: put those in the repo
+#   - lines an installer appended: decide, then move them into the repo
+#     (portable) or keep them here (machine-specific)
+#
+# Example:
+#   export TOOL_HOME=/opt/tool    # 2026-12-20: lives outside $HOME on this box

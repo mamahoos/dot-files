@@ -1,202 +1,73 @@
 # ======================================================================
 # ~/.bashrc
 # ----------------------------------------------------------------------
-# Executed by bash(1) for non-login interactive shells
-# Debian default base, cleaned and structured
+# Loader only. Owner: this repository. Do not append to this file:
+# installers that want to add lines belong in ~/.bashrc.local instead.
+#
+# Behaviour lives in ~/.config/bash/ (config/bash/ in the repo):
+#   env.sh      PATH and exported variables, sourced first, every bash
+#   rc.d/*.sh   interactive modules, sourced in lexical order
+#   ~/.bashrc.local   machine-local overrides, always last (not versioned)
+#
+# Set DOTFILES_TRACE=1 to print each module as it is sourced.
 # ======================================================================
 
+_dotfiles_bash_dir="${XDG_CONFIG_HOME:-$HOME/.config}/bash"
 
-# ======================================================================
-# 1. Interactive shell guard
 # ----------------------------------------------------------------------
-# Do nothing if not running interactively
-# ======================================================================
+# 1. Environment (every bash, interactive or not)
+# ----------------------------------------------------------------------
+# Sourced before the guard so `ssh host cmd` and non-login terminals see
+# the same PATH as a login shell. Must stay silent.
+
+if [[ -r "$_dotfiles_bash_dir/env.sh" ]]; then
+    # shellcheck source=/dev/null
+    . "$_dotfiles_bash_dir/env.sh"
+fi
+
+# ----------------------------------------------------------------------
+# 2. Interactive shell guard
+# ----------------------------------------------------------------------
 
 case $- in
     *i*) ;;
-      *) return ;;
+      *)
+        unset _dotfiles_bash_dir
+        return
+        ;;
 esac
 
-# ==============================================================================
-# 1a. Optional BiDi support (Ghostty + BiCon)
-# ------------------------------------------------------------------------------
-# Sourced before any other module: BiCon execs a child shell, which re-reads
-# ~/.bashrc and must skip the exec via BICON_ACTIVE. No-op outside Ghostty.
-# ==============================================================================
-
-if [[ -f "$HOME/.bashrc.bicon" ]]; then
-    # shellcheck source=/dev/null
-    source "$HOME/.bashrc.bicon"
-fi
-
-# ==============================================================================
-# 1b. Optional profile overlay
-# ------------------------------------------------------------------------------
-# The server branch adds ~/.bashrc.server for host-specific shell policy.
-# Main remains profile-neutral when the overlay is absent.
-# ==============================================================================
-
-if [[ -f "$HOME/.bashrc.server" ]]; then
-    # shellcheck source=/dev/null
-    source "$HOME/.bashrc.server"
-fi
-
-# ======================================================================
-# 2. Bash history behavior
-# ======================================================================
-
-# Ignore duplicates and commands starting with space
-HISTCONTROL=ignoreboth
-
-# Append to history instead of overwriting
-shopt -s histappend
-
-# History sizes
-HISTSIZE=5000
-HISTFILESIZE=10000
-
-# ======================================================================
-# 3. Shell behavior tweaks
-# ======================================================================
-
-# Update LINES and COLUMNS after each command
-shopt -s checkwinsize
-
-# Enable ** globbing (optional)
-shopt -s globstar
-
-# Enable extended globbing (optional)
-shopt -s extglob
-
-# Enable programmable completion (optional)
-shopt -s progcomp
-
-# Enable command history (optional)
-shopt -s cmdhist
-
-# Append to history instead of overwriting
-shopt -s histappend
-
-# Enable failglob to prevent globbing from matching no files
-shopt -s failglob
-
-# Enable dotglob to include hidden files in globbing
-shopt -s dotglob
-
-# Enable nullglob to match no files
-shopt -s nullglob
-
-# Enable complete_fullquote to complete quoted arguments
-shopt -s complete_fullquote
-
-# Vi editing (matches ~/.inputrc editing-mode)
-set -o vi
-
-# Readline Esc-v and CLI tools use $VISUAL, then $EDITOR.
-export EDITOR=nvim
-export VISUAL=nvim
-
-# ======================================================================
-# 4. Color support
-# ======================================================================
-
-if command -v dircolors >/dev/null 2>&1; then
-    test -r ~/.dircolors \
-        && eval "$(dircolors -b ~/.dircolors)" \
-        || eval "$(dircolors -b)"
-fi
-
-# ======================================================================
-# 5. GCC diagnostics coloring
-# ======================================================================
-
-export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
-
-# ======================================================================
-# 6. User aliases and functions (external files)
-# ======================================================================
-
-# Aliases
-if [ -f ~/.bash_aliases ]; then
-    source ~/.bash_aliases
-fi
-
-# Functions
-if [ -f ~/.bash_functions ]; then
-    source ~/.bash_functions
-fi
-
-# ======================================================================
-# 7. Prompt (PROMPT_COMMAND rebuilds PS1; see ~/.bash_prompt)
-# ======================================================================
-
-if [ -f "$HOME/.bash_prompt" ]; then
-    source "$HOME/.bash_prompt"
-fi
-
-# ======================================================================
-# 8. Bash completion
 # ----------------------------------------------------------------------
-# bash-completion loads per-command scripts lazily on the first TAB. The
-# user directory is the repo-managed config/bash-completion/completions,
-# symlinked to ~/.config/bash-completion, with the XDG default kept as a
-# fallback. An already exported value wins.
-# ======================================================================
+# 3. Modules
+# ----------------------------------------------------------------------
+# Collected with a known glob state: rc.d/10-shell.sh enables failglob and
+# dotglob, which would break this loop when ~/.bashrc is sourced again
+# (rebash) or when the directory is empty.
 
-if ! shopt -oq posix; then
-    _completion_dirs="${XDG_CONFIG_HOME:-$HOME/.config}/bash-completion"
-    _completion_dirs+=":${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion"
-    export BASH_COMPLETION_USER_DIR="${BASH_COMPLETION_USER_DIR:-$_completion_dirs}"
-    unset -v _completion_dirs
+_dotfiles_glob_state="$(shopt -p nullglob failglob dotglob)"
+shopt -s nullglob
+shopt -u failglob dotglob
+_dotfiles_modules=("$_dotfiles_bash_dir"/rc.d/*.sh)
+eval "$_dotfiles_glob_state"
 
-    if [ -f /usr/share/bash-completion/bash_completion ]; then
-        source /usr/share/bash-completion/bash_completion
-    elif [ -f /etc/bash_completion ]; then
-        source /etc/bash_completion
+for _dotfiles_module in "${_dotfiles_modules[@]}"; do
+    if [[ -n "${DOTFILES_TRACE:-}" ]]; then
+        printf 'rc.d: %s\n' "${_dotfiles_module##*/}" >&2
     fi
+    # shellcheck source=/dev/null
+    . "$_dotfiles_module"
+done
+
+# ----------------------------------------------------------------------
+# 4. Machine-local overrides (never commit; see bashrc.local.example)
+# ----------------------------------------------------------------------
+
+if [[ -r "$HOME/.bashrc.local" ]]; then
+    if [[ -n "${DOTFILES_TRACE:-}" ]]; then
+        printf 'rc.d: %s\n' '.bashrc.local' >&2
+    fi
+    # shellcheck source=/dev/null
+    . "$HOME/.bashrc.local"
 fi
 
-# ======================================================================
-# 9. Optional toolchains (cargo, pyenv, nvm, …)
-# ======================================================================
-
-if [ -f "$HOME/.bashrc.tools" ]; then
-    source "$HOME/.bashrc.tools"
-fi
-
-# ======================================================================
-# 10. Ghostty (no-op outside Ghostty)
-# ======================================================================
-
-if [ -f "$HOME/.bashrc.ghostty" ]; then
-    source "$HOME/.bashrc.ghostty"
-fi
-
-# Ghostty starts bash via GHOSTTY_BASH_INJECT (POSIX, then this file).
-# Readline is already initialized with library defaults, so ~/.inputrc
-# never applied: bind -v showed show-mode-in-prompt off and (cmd)/(ins).
-if [ -f "$HOME/.inputrc" ]; then
-    bind -f "$HOME/.inputrc"
-fi
-
-# ======================================================================
-# 11. Local-only overrides (never commit secrets)
-# ======================================================================
-
-if [ -f "$HOME/.bashrc.local" ]; then
-    source "$HOME/.bashrc.local"
-fi
-
-# ==============================================================================
-# 12. EXTERNAL CONFIGURATIONS
-# ==============================================================================
-
-[[ -f ~/.bashrc.fzf ]] && source ~/.bashrc.fzf
-
-# ======================================================================
-# End of ~/.bashrc
-# ======================================================================
-
-
-# Added by Antigravity CLI installer
-export PATH="$HOME/.local/bin:$PATH"
+unset _dotfiles_bash_dir _dotfiles_glob_state _dotfiles_modules _dotfiles_module

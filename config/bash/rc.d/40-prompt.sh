@@ -1,7 +1,8 @@
+# rc.d: owner=portable scope=interactive phase=prompt
 # ============================================================
 # Bash Prompt
 # ============================================================
-# Sourced from ~/.bashrc. Rebuilds PS1 each prompt via PROMPT_COMMAND.
+# Sourced from ~/.bashrc (rc.d). Rebuilds PS1 each prompt via PROMPT_COMMAND.
 # Readline owns vim-mode (`N` in ~/.inputrc). Later slices: SSH host.
 # This slice: adaptive paths (pluggable strategies, never abbreviated), red ❯
 # on failure, * for dirty worktrees, operation markers, and ↑/↓ vs upstream.

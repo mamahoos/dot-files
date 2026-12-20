@@ -1,3 +1,4 @@
+# rc.d: owner=portable scope=interactive phase=aliases
 # ==============================================================================
 # EZA — Modern ls replacement
 # ==============================================================================
@@ -67,14 +68,6 @@ alias sl='sl -lae'
 alias زمس='clear'
 alias زمثشق='clear'
 alias زی='cd'
-
-# ==============================================================================
-# GPG
-# ==============================================================================
-
-# Matches gpg.conf group `me`. Fingerprint: ~/.gnupg/gpg.conf default-key
-export GPG_KEY=me
-export GPG_KEY_FILE=$HOME/gpg-public-key.asc
 
 # ==============================================================================
 # DEVELOPMENT

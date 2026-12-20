@@ -10,6 +10,7 @@ readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly INSTALL_SH="$REPO_ROOT/install.sh"
 
 FAKE_ROOT=''
+LOCAL_PROBE=''
 
 # ==============================================================================
 # LOGGING
@@ -26,6 +27,9 @@ _smoke_error() {
 _smoke_cleanup() {
   if [[ -n "$FAKE_ROOT" && -d "$FAKE_ROOT" ]]; then
     rm -rf "$FAKE_ROOT"
+  fi
+  if [[ -n "$LOCAL_PROBE" ]]; then
+    rm -f -- "$LOCAL_PROBE"
   fi
 }
 
@@ -70,11 +74,24 @@ main() {
   export DOTFILES_HOME="$dest_home"
   export XDG_CONFIG_HOME="$dest_config"
 
+  # A machine-local file inside the repo (ignored via *.local) must not be linked.
+  LOCAL_PROBE="$REPO_ROOT/home/.smoke-test.local"
+  if [[ -e "$LOCAL_PROBE" ]]; then
+    _smoke_error "refusing to overwrite $LOCAL_PROBE"
+    LOCAL_PROBE=''
+    return 1
+  fi
+  : >"$LOCAL_PROBE"
+
   "$INSTALL_SH"
 
+  if [[ -e "$dest_home/.smoke-test.local" ]]; then
+    _smoke_error "install linked a *.local file"
+    return 1
+  fi
+
   _smoke_assert_link "$dest_home/.bashrc" "$REPO_ROOT/home/.bashrc"
-  _smoke_assert_link "$dest_home/.bashrc.ghostty" "$REPO_ROOT/home/.bashrc.ghostty"
-  _smoke_assert_link "$dest_home/.bash_prompt" "$REPO_ROOT/home/.bash_prompt"
+  _smoke_assert_link "$dest_config/bash" "$REPO_ROOT/config/bash"
   _smoke_assert_link "$dest_home/.inputrc" "$REPO_ROOT/home/.inputrc"
   _smoke_assert_link "$dest_home/.gitconfig" "$REPO_ROOT/home/.gitconfig"
   _smoke_assert_link "$dest_home/.gitmessage" "$REPO_ROOT/home/.gitmessage"
@@ -85,11 +102,25 @@ main() {
   fi
   _smoke_assert_link "$dest_home/.gnupg/gpg.conf" "$REPO_ROOT/home/.gnupg/gpg.conf"
 
+  # Links an older layout left behind are pruned; foreign dangling links stay.
+  ln -s "$REPO_ROOT/home/.bash_aliases" "$dest_home/.bash_aliases"
+  ln -s "$dest_home/not-ours" "$dest_home/.foreign-dangling"
+  "$INSTALL_SH" >/dev/null
+  if [[ -L "$dest_home/.bash_aliases" ]]; then
+    _smoke_error "stale link into the repo was not pruned"
+    return 1
+  fi
+  if [[ ! -L "$dest_home/.foreign-dangling" ]]; then
+    _smoke_error "pruned a dangling link that does not point into the repo"
+    return 1
+  fi
+
   dest_shell="$FAKE_ROOT/shell-home"
   mkdir -p "$dest_shell"
   DOTFILES_HOME="$dest_shell" XDG_CONFIG_HOME="$dest_shell/.config" "$INSTALL_SH" --shell-only >/dev/null
   _smoke_assert_link "$dest_shell/.inputrc" "$REPO_ROOT/home/.inputrc"
-  _smoke_assert_link "$dest_shell/.bash_prompt" "$REPO_ROOT/home/.bash_prompt"
+  _smoke_assert_link "$dest_shell/.bashrc" "$REPO_ROOT/home/.bashrc"
+  _smoke_assert_link "$dest_shell/.config/bash" "$REPO_ROOT/config/bash"
   if [[ -e "$dest_shell/.gitconfig" ]]; then
     _smoke_error "--shell-only linked .gitconfig"
     return 1

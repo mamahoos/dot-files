@@ -8,8 +8,8 @@ Versioned Linux configs I use day to day.
 
 | Path | Contents |
 | --- | --- |
-| `home/` | Bash, Vim, git, Cursor (rules, agents, skills) |
-| `config/` | bat, btop, htop, tmux, ghostty, glow, bash-completion, vscode |
+| `home/` | Bash loader, Vim, git, Cursor (rules, agents, skills) |
+| `config/` | bash (env + modules), bat, btop, htop, tmux, ghostty, glow, bash-completion, vscode |
 | `install.sh` | Symlink `home/` and `config/` into place |
 
 ## Structure
@@ -17,13 +17,17 @@ Versioned Linux configs I use day to day.
 ```text
 .
 ├── home/
-│   ├── .bashrc, .bashrc.bicon, .bashrc.tools, .bashrc.ghostty, .bash_prompt, .bash_aliases, .bash_functions, .inputrc
+│   ├── .bashrc, .profile, .inputrc
 │   ├── .vimrc, .gitconfig, .gitmessage
 │   └── .cursor/
 │       ├── agents/
 │       ├── rules/
 │       └── skills/
 ├── config/
+│   ├── bash/
+│   │   ├── env.sh            # PATH + exported env (POSIX sh)
+│   │   ├── rc.d/             # interactive modules, NN-name.sh, loaded in order
+│   │   └── bashrc.local.example
 │   ├── bash-completion/
 │   │   └── completions/
 │   ├── bat/
@@ -59,11 +63,53 @@ make install
 
 `.cursor` children link individually into `~/.cursor/` so Cursor-managed paths are not replaced wholesale. `config/vscode/` is never linked as a directory — only `settings.json` and `keybindings.json` → `~/.config/Code/User/`, because those are the paths VS Code actually reads.
 
+## Shell startup
+
+The shell is split by **who owns a line and when it runs**, not by topic. `~/.bashrc` is a loader and nothing else:
+
+| Step | What | Runs for | Owner |
+| --- | --- | --- | --- |
+| 1 | `config/bash/env.sh` (from `~/.profile` and from `~/.bashrc`) | login shells, the desktop session, every bash including `ssh host cmd` | repo |
+| 2 | interactive guard in `~/.bashrc` | stops non-interactive shells here | repo |
+| 3 | `config/bash/rc.d/*.sh`, in lexical order | interactive shells | repo |
+| 4 | `~/.bashrc.local` | interactive shells, always last | this machine, not versioned |
+
+| Module | Owner | Why it sits here |
+| --- | --- | --- |
+| `00-bicon` | terminal | BiCon `exec`s a child shell that re-reads `~/.bashrc`, so it must run before anything else |
+| `05-role` | role | `server` branch only; exports facts (`PROMPT_SHOW_HOST`, `TERM`) that `10` and `40` read as they load |
+| `10-shell` | portable | history, `shopt`, vi mode, colors |
+| `20-aliases`, `30-functions` | portable | |
+| `40-prompt` | portable | owns `PROMPT_COMMAND`; later hooks are ordered around it |
+| `50-completion` | portable | bash-completion with the repo-managed user directory |
+| `60-toolchains` | portable | pyenv, nvm, direnv, Kiro hooks: the only slow module, because it forks |
+| `70-fzf` | portable | options and theme |
+| `80-terminal-ghostty` | terminal | Ghostty shell integration wraps `PROMPT_COMMAND`, so it follows the prompt |
+| `85-readline` | portable | re-applies `~/.inputrc`, which Ghostty's injected start-up ignores; must follow `80` |
+
+Rules, and what enforces them (`make startup`):
+
+- A module is `NN-name.sh` with a unique two-digit prefix; the prefix is the load order. Gaps leave room to insert one.
+- Its first lines carry `# rc.d: owner=<portable|terminal|role> scope=interactive phase=<name>`.
+- `env.sh` is POSIX sh (the display manager reads `~/.profile` with dash), prints nothing, and can be sourced twice with no effect. Use `path_prepend DIR` / `path_append DIR`; both skip missing and already-present directories.
+- One writer per file. Installers that offer to append to `~/.bashrc` should be pointed at `~/.bashrc.local` instead.
+
+Where does a new line go?
+
+1. Does `ssh host cmd`, cron or a desktop app need it (PATH, `EDITOR`)? `env.sh`.
+2. Is it true only on this machine, or a secret? `~/.bashrc.local`. For secrets prefer direnv (`.envrc.local`): an exported token reaches every child process. Start from `config/bash/bashrc.local.example`; `install.sh` never links `*.local` files.
+3. Does it belong to one terminal or to the server role? `80-terminal-ghostty` or `05-role`.
+4. Otherwise it goes in the module whose phase matches. Add a module only for a new phase.
+
+Debugging: `DOTFILES_TRACE=1 bash -i` prints each module as it loads, and `bash --norc` gives a clean shell. `install.sh` removes links an older layout left behind (`pruned: <path>`).
+
+Known sharp edges, documented in `10-shell.sh` and not changed here: `failglob` makes the `nullglob` line inert, `dotglob` makes `rm -rf *` remove `.git`, and vi mode and history size are set in both `10-shell.sh` and `~/.inputrc` (Ghostty's injected start-up needs both).
+
 ## Shell completions
 
-`.bashrc` points `BASH_COMPLETION_USER_DIR` at `~/.config/bash-completion` (keeping `~/.local/share/bash-completion` as a fallback), so bash-completion loads each script lazily on the first TAB instead of parsing all of them at startup. Scripts live in `config/bash-completion/completions/`, one file per command named after that command, and are symlinked with the rest of `config/`.
+`rc.d/50-completion.sh` points `BASH_COMPLETION_USER_DIR` at `~/.config/bash-completion` (keeping `~/.local/share/bash-completion` as a fallback), so bash-completion loads each script lazily on the first TAB instead of parsing all of them at startup. Scripts live in `config/bash-completion/completions/`, one file per command named after that command, and are symlinked with the rest of `config/`.
 
-`opencode`, `poetry`, and `glow` are generated snapshots and go stale after an upgrade. Regenerate them with the `gen-completion` shell function (`home/.bash_functions`). It writes into `~/.config/bash-completion/completions/`, which is the symlinked repo directory, and only rewrites a file when its content changed:
+`opencode`, `poetry`, and `glow` are generated snapshots and go stale after an upgrade. Regenerate them with the `gen-completion` shell function (`config/bash/rc.d/30-functions.sh`). It writes into `~/.config/bash-completion/completions/`, which is the symlinked repo directory, and only rewrites a file when its content changed:
 
 ```bash
 opencode completion      | gen-completion opencode
@@ -83,7 +129,7 @@ The config keeps Glow keyboard-first, uses the system pager for individual Markd
 
 ## Local checks
 
-Same commands CI runs locally. `make` prints targets; `make check` runs the full set (ShellCheck, shfmt, install smoke/idempotent, skills drift).
+Same commands CI runs locally. `make` prints targets; `make check` runs the full set (ShellCheck, shfmt, install smoke/idempotent, shell startup contract, skills drift).
 
 ```bash
 make check

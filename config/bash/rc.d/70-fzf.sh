@@ -1,3 +1,4 @@
+# rc.d: owner=portable scope=interactive phase=fzf
 
 # ==============================================================================
 # FZF CONFIGURATION — Ghostty Green Theme

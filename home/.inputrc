@@ -8,7 +8,7 @@ $include /etc/inputrc
 # ======================================================================
 # UTF-8
 # ======================================================================
-# Persian aliases in ~/.bash_aliases need 8-bit characters intact.
+# Persian aliases in rc.d/20-aliases.sh need 8-bit characters intact.
 # enable-meta-key keeps Alt as a Meta prefix (not 8th-bit); convert-meta
 # stays off so UTF-8 is not rewritten as ESC sequences.
 set enable-meta-key on
@@ -55,14 +55,14 @@ $endif
 # ======================================================================
 # History
 # ======================================================================
-# history-size matches ~/.bashrc HISTSIZE (overrides HISTSIZE when set).
+# history-size matches rc.d/10-shell.sh HISTSIZE (overrides HISTSIZE when set).
 set history-size 5000
 
 # ======================================================================
 # Completion
 # ======================================================================
 # Complements shopt: progcomp, complete_fullquote, dotglob.
-# Colors follow dircolors / color_prompt in ~/.bashrc.
+# Colors follow dircolors / color_prompt in rc.d/10-shell.sh and rc.d/40-prompt.sh.
 set completion-ignore-case     on
 set match-hidden-files         on
 set skip-completed-text        on

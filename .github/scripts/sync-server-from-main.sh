@@ -10,10 +10,11 @@ readonly REPO_ROOT="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && 
 readonly SERVER_BRANCH='server'
 readonly MAIN_REF='origin/main'
 readonly SERVER_GITCONFIG='home/.gitconfig'
-readonly SERVER_BASHRC_OVERLAY='home/.bashrc.server'
-readonly SERVER_BASHRC_TEMPLATE="${SERVER_BASHRC_TEMPLATE:-$REPO_ROOT/.github/server-overlays/home/.bashrc.server}"
+readonly SERVER_BASHRC_OVERLAY='config/bash/rc.d/05-role.sh'
+readonly LEGACY_BASHRC_OVERLAY='home/.bashrc.server'
+readonly SERVER_BASHRC_TEMPLATE="${SERVER_BASHRC_TEMPLATE:-$REPO_ROOT/.github/server-overlays/config/bash/rc.d/05-role.sh}"
 readonly SHARED_FILES=(
-  home/.bash_prompt
+  config/bash/rc.d/40-prompt.sh
   home/.bashrc
 )
 
@@ -49,11 +50,11 @@ _sync_validate_server_profile() {
   local commit_signing
   local tag_signing
 
-  grep -Fq 'source "$HOME/.bashrc.server"' "$REPO_ROOT/home/.bashrc" ||
-    _sync_die "shared bashrc no longer loads the server overlay"
+  grep -Fq 'rc.d/*.sh' "$REPO_ROOT/home/.bashrc" ||
+    _sync_die "shared bashrc no longer loads config/bash/rc.d, so the server overlay would not run"
   grep -Fq 'PROMPT_SHOW_HOST=1' "$REPO_ROOT/$SERVER_BASHRC_OVERLAY" ||
     _sync_die "server overlay does not enable user@host"
-  grep -Fq 'PROMPT_SHOW_HOST' "$REPO_ROOT/home/.bash_prompt" ||
+  grep -Fq 'PROMPT_SHOW_HOST' "$REPO_ROOT/config/bash/rc.d/40-prompt.sh" ||
     _sync_die "shared prompt no longer supports the host policy"
 
   commit_signing="$(git -C "$REPO_ROOT" config --file "$SERVER_GITCONFIG" --get commit.gpgSign || true)"
@@ -87,6 +88,8 @@ _sync_restore_server_files() {
     "$template" \
     "$REPO_ROOT/$SERVER_BASHRC_OVERLAY" ||
     _sync_die "could not install server bashrc overlay"
+  git -C "$REPO_ROOT" rm -q -f --ignore-unmatch -- "$LEGACY_BASHRC_OVERLAY" ||
+    _sync_die "could not remove the legacy server overlay"
   git -C "$REPO_ROOT" add -- "$SERVER_GITCONFIG" "$SERVER_BASHRC_OVERLAY" ||
     _sync_die "could not stage server overlay files"
 }

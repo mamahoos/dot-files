@@ -8,6 +8,11 @@
 # for ssh logins, install and configure the libpam-umask package.
 #umask 022
 
+# PATH and exported environment live in one file (see README "Shell startup").
+if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/env.sh" ]; then
+    . "${XDG_CONFIG_HOME:-$HOME/.config}/bash/env.sh"
+fi
+
 # if running bash
 if [ -n "$BASH_VERSION" ]; then
     # include .bashrc if it exists
@@ -15,17 +20,3 @@ if [ -n "$BASH_VERSION" ]; then
 	. "$HOME/.bashrc"
     fi
 fi
-
-# set PATH so it includes user's private bin if it exists
-if [ -d "$HOME/bin" ] ; then
-    PATH="$HOME/bin:$PATH"
-fi
-
-# set PATH so it includes user's private bin if it exists
-if [ -d "$HOME/.local/bin" ] ; then
-    PATH="$HOME/.local/bin:$PATH"
-fi
-
-
-# Added by Antigravity CLI installer
-export PATH="$HOME/.local/bin:$PATH"
