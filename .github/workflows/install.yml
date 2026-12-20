@@ -43,3 +43,12 @@ jobs:
 
       - name: Install idempotent
         run: ./.github/scripts/test-install-idempotent.sh
+
+  startup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Shell startup contract
+        run: ./.github/scripts/test-install-shell-startup.sh

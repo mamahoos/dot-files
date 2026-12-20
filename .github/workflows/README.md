@@ -27,10 +27,11 @@ Helpers live in [`../scripts/`](../scripts/):
 ## Local
 
 ```bash
-shellcheck -S error install.sh .github/scripts/*.sh
+shellcheck -S error install.sh .github/scripts/*.sh config/bash/env.sh config/bash/rc.d/*.sh home/.bashrc home/.profile
 shfmt -d -i 2 install.sh .github/scripts
 ./.github/scripts/test-install-smoke.sh
 ./.github/scripts/test-install-idempotent.sh
+./.github/scripts/test-install-shell-startup.sh
 ./.github/scripts/sync-upstreams.sh --check
 pre-commit install                  # once: Gitleaks on commit (see /.pre-commit-config.yaml)
 pre-commit run gitleaks --all-files

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - home/**
+      - config/bash/**
       - install.sh
       - .github/scripts/**
       - .shellcheckrc
@@ -36,7 +37,7 @@ jobs:
           ignore_paths: home/.cursor/skills
 
       - name: Run ShellCheck on repo scripts
-        run: shellcheck -S error install.sh .github/scripts/*.sh
+        run: shellcheck -S error install.sh .github/scripts/*.sh config/bash/env.sh config/bash/rc.d/*.sh home/.bashrc home/.profile
 
       - name: Install shfmt
         uses: mfinelli/setup-shfmt@v4
