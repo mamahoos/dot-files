@@ -199,4 +199,4 @@ fi
 
 
 # Added by Antigravity CLI installer
-export PATH="/home/mamahoos/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
