@@ -1,5 +1,5 @@
 # ======================================================================
-# ~/.bashrc.ghostty
+# rc.d/80-terminal-ghostty.sh
 # ----------------------------------------------------------------------
 # Ghostty bash shell integration. No-op outside Ghostty or if resources
 # are missing (other terminals, SSH without inject).

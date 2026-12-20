@@ -14,11 +14,10 @@ readonly TARGET_CONFIG="${XDG_CONFIG_HOME:-$TARGET_HOME/.config}"
 readonly TARGET_DATA="${XDG_DATA_HOME:-$TARGET_HOME/.local/share}"
 readonly STAMP="$(date +%Y%m%d-%H%M%S)"
 readonly BACKUP_DIR="$TARGET_HOME/.dotfiles-backup/$STAMP"
+# Shell behaviour itself lives in config/bash (env.sh + rc.d/), which the
+# config tree links in every mode.
 readonly SHELL_ONLY_FILES=(
   .bashrc
-  .bash_aliases
-  .bash_functions
-  .bash_prompt
   .inputrc
   .nanorc
 )

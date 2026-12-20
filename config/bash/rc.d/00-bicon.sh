@@ -1,5 +1,5 @@
 # ======================================================================
-# ~/.bashrc.bicon
+# rc.d/00-bicon.sh
 # ----------------------------------------------------------------------
 # Persian BiDi support through BiCon, Ghostty only.
 # No-op in other terminals, over SSH, or if bicon.bin is not installed.

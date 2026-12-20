@@ -3,7 +3,7 @@
 # ------------------------------------------------------------------------------
 # Single source palette: config/ghostty/config.ghostty
 # Coordinated with:
-#   - fzf: home/.bashrc.fzf
+#   - fzf: config/bash/rc.d/70-fzf.sh
 #   - btop: config/btop/themes/ghostty-green.theme
 #
 # Background is intentionally omitted so eza inherits Ghostty's background.

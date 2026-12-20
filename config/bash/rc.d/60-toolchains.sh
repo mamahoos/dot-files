@@ -1,5 +1,5 @@
 # ======================================================================
-# ~/.bashrc.tools
+# rc.d/60-toolchains.sh
 # ----------------------------------------------------------------------
 # Optional toolchain hooks (pyenv, nvm, direnv, Kiro). Safe on fresh
 # machines: missing installs are skipped. No secrets — use ~/.bashrc.local.
