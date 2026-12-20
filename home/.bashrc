@@ -7,6 +7,18 @@
 
 
 # ======================================================================
+# 0. Environment (every bash, interactive or not)
+# ----------------------------------------------------------------------
+# PATH and exported variables live in env.sh. Sourced before the guard so
+# `ssh host cmd` and non-login terminals see the same PATH. Must stay silent.
+# ======================================================================
+
+if [[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/env.sh" ]]; then
+    # shellcheck source=/dev/null
+    . "${XDG_CONFIG_HOME:-$HOME/.config}/bash/env.sh"
+fi
+
+# ======================================================================
 # 1. Interactive shell guard
 # ----------------------------------------------------------------------
 # Do nothing if not running interactively
@@ -91,10 +103,6 @@ shopt -s complete_fullquote
 
 # Vi editing (matches ~/.inputrc editing-mode)
 set -o vi
-
-# Readline Esc-v and CLI tools use $VISUAL, then $EDITOR.
-export EDITOR=nvim
-export VISUAL=nvim
 
 # ======================================================================
 # 4. Color support
@@ -196,7 +204,3 @@ fi
 # ======================================================================
 # End of ~/.bashrc
 # ======================================================================
-
-
-# Added by Antigravity CLI installer
-export PATH="$HOME/.local/bin:$PATH"
