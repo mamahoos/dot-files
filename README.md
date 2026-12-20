@@ -63,10 +63,12 @@ make install
 
 `.bashrc` points `BASH_COMPLETION_USER_DIR` at `~/.config/bash-completion` (keeping `~/.local/share/bash-completion` as a fallback), so bash-completion loads each script lazily on the first TAB instead of parsing all of them at startup. Scripts live in `config/bash-completion/completions/`, one file per command named after that command, and are symlinked with the rest of `config/`.
 
-`opencode`, `poetry`, and `glow` are generated snapshots and go stale after an upgrade. Regenerate them with:
+`opencode`, `poetry`, and `glow` are generated snapshots and go stale after an upgrade. Regenerate them with the `gen-completion` shell function (`home/.bash_functions`). It writes into `~/.config/bash-completion/completions/`, which is the symlinked repo directory, and only rewrites a file when its content changed:
 
 ```bash
-make completions
+opencode completion      | gen-completion opencode
+poetry completions bash  | gen-completion poetry
+glow completion bash     | gen-completion glow
 ```
 
 `poe` is vendored as-is because it has no stable generator.
