@@ -30,3 +30,6 @@ raw/
 .graphifyignore
 scripts/export-github-corpus.sh
 scripts/sync-server-from-main.sh
+
+# Git Patches
+patches/
