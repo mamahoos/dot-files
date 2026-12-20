@@ -14,7 +14,7 @@ repos:
 
   # ShellCheck — lint.yml: -S error; skip vendored Cursor skills
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
         args: ["-S", "error"]
