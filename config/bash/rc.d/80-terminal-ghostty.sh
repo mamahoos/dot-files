@@ -1,3 +1,4 @@
+# rc.d: owner=terminal scope=interactive phase=terminal-integration
 # ======================================================================
 # rc.d/80-terminal-ghostty.sh
 # ----------------------------------------------------------------------

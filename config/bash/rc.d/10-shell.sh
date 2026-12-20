@@ -1,3 +1,4 @@
+# rc.d: owner=portable scope=interactive phase=shell-behavior
 # ======================================================================
 # 2. Bash history behavior
 # ======================================================================
@@ -35,6 +36,9 @@ shopt -s cmdhist
 shopt -s histappend
 
 # Enable failglob to prevent globbing from matching no files
+# NOTE: failglob makes an unmatched glob an error, so nullglob (below) never
+# takes effect; dotglob makes `*` match dotfiles, so `rm -rf *` also removes
+# .git. Both are interactive-only; scripts keep default glob semantics.
 shopt -s failglob
 
 # Enable dotglob to include hidden files in globbing
