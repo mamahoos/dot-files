@@ -192,7 +192,7 @@ bind -x '"\C-x\C-t": __fzf_files'
 # 6. Cleanup
 # ==============================================================================
 
-unset _FZF_FD
+# Keep _FZF_FD available: the picker resolves its candidate source when invoked.
 
 # ==============================================================================
 # END
