@@ -1,0 +1,13 @@
+# ~/.config/direnv/direnv.toml
+# owner: portable   scope: every direnv run   tracked: yes
+#
+# log_filter is a whitelist regex for direnv's status messages. "^$" matches
+# nothing, so `direnv: loading`, `direnv: export +VAR` and log_status lines are
+# hidden. log_error output (missing tools, failed env_vars_required) is not
+# filtered and still shows. Use `direnv status` to see what is loaded.
+#
+# Setting DIRENV_LOG_FORMAT inside a project's .envrc cannot do this: it only
+# takes effect after the load that set it has already printed its messages.
+
+[global]
+log_filter = "^$"
