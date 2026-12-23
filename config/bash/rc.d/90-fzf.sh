@@ -141,14 +141,14 @@ __fzf_files_select() {
         )
     fi
 
-    (("\${#candidates[@]}")) || return 0
+    (("${#candidates[@]}")) || return 0
 
-    printf '%s\n' "\${candidates[@]}" |
+    printf '%s\n' "${candidates[@]}" |
         fzf \
             --multi \
             --prompt=' files ❯ ' \
             --header='Tab: select · Enter: confirm · Ctrl-O: nvim · F2: preview' \
-            --preview='if [[ -d {} ]]; then if command -v eza >/dev/null 2>&1; then eza --tree --level=2 --color=always --icons=auto -- {}; else ls -lah -- {}; fi; elif [[ -f {} ]]; then mime=$(file --mime-type -b -- {} 2>/dev/null); case "$mime" in image/*) if command -v chafa >/dev/null 2>&1; then chafa --size="\${FZF_PREVIEW_COLUMNS}x\${FZF_PREVIEW_LINES}" -- {}; else file -- {}; fi ;; text/*|application/json|application/xml|application/javascript|application/x-shellscript) if command -v batcat >/dev/null 2>&1; then batcat --style=numbers,changes --color=always --paging=never -- {}; elif command -v bat >/dev/null 2>&1; then bat --style=numbers,changes --color=always --paging=never -- {}; else sed -n "1,300p" -- {}; fi ;; *) file -- {} ;; esac; else printf "No preview available\\n"; fi 2>/dev/null | head -300' \
+            --preview='if [[ -d {} ]]; then if command -v eza >/dev/null 2>&1; then eza --tree --level=2 --color=always --icons=auto -- {}; else ls -lah -- {}; fi; elif [[ -f {} ]]; then mime=$(file --mime-type -b -- {} 2>/dev/null); case "$mime" in image/*) if command -v chafa >/dev/null 2>&1; then chafa --size="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}" -- {}; else file -- {}; fi ;; text/*|application/json|application/xml|application/javascript|application/x-shellscript) if command -v batcat >/dev/null 2>&1; then batcat --style=numbers,changes --color=always --paging=never -- {}; elif command -v bat >/dev/null 2>&1; then bat --style=numbers,changes --color=always --paging=never -- {}; else sed -n "1,300p" -- {}; fi ;; *) file -- {} ;; esac; else printf "No preview available\\n"; fi 2>/dev/null | head -300' \
             --preview-window='right,55%,wrap,border-left' \
             --bind='ctrl-a:select-all' \
             --bind='ctrl-o:execute(nvim -- {})' \
@@ -194,10 +194,10 @@ __fzf_files() {
 
     [[ -n $insertion ]] || return 0
 
-    left=\${READLINE_LINE:0:READLINE_POINT}
-    right=\${READLINE_LINE:READLINE_POINT}
-    READLINE_LINE="\${left}\${insertion}\${right}"
-    READLINE_POINT=$(("\${#left}" + "\${#insertion}"))
+    left=${READLINE_LINE:0:READLINE_POINT}
+    right=${READLINE_LINE:READLINE_POINT}
+    READLINE_LINE="${left}${insertion}${right}"
+    READLINE_POINT=$((${#left} + ${#insertion}))
 }
 # ==============================================================================
 # 5. Readline bindings
