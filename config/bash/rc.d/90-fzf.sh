@@ -176,7 +176,7 @@ __fzf_files() {
     left=${READLINE_LINE:0:READLINE_POINT}
     right=${READLINE_LINE:READLINE_POINT}
     READLINE_LINE="${left}${insertion}${right}"
-    READLINE_POINT=$(("${#left}" + "${#insertion}"))
+    READLINE_POINT=$((${#left} + ${#insertion}))
 }
 
 # ==============================================================================
