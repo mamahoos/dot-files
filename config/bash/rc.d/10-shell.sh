@@ -68,3 +68,8 @@ fi
 # ======================================================================
 
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
+
+# pre-commit paints Passed/Skipped with hardcoded ANSI backgrounds that clash
+# with the terminal theme. A property of this terminal, so it applies to every
+# repository rather than being set in one project's .envrc.
+export PRE_COMMIT_COLOR=never

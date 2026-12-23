@@ -35,7 +35,7 @@ fi
 # DIRENV
 # ======================================================================
 
-# Load `.envrc` on cd (this repo sets PRE_COMMIT_COLOR=never)
+# Load `.envrc` on cd. Behaviour lives in ~/.config/direnv (direnv.toml, direnvrc).
 if command -v direnv >/dev/null 2>&1; then
     eval "$(direnv hook bash)"
 fi
