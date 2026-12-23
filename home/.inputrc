@@ -53,13 +53,6 @@ set keymap vi-command
 "\C-n": next-history
 "\C-r": reverse-search-history
 
-# Familiar readline controls remain available in command mode.
-"\C-a": beginning-of-line
-"\C-e": end-of-line
-"\C-b": backward-char
-"\C-f": forward-char
-"\C-l": clear-screen
-
 # Explicit Home / End / Delete support across common terminal sequences.
 "\e[H": beginning-of-line
 "\e[F": end-of-line
