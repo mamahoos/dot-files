@@ -19,7 +19,9 @@ if [[ $- == *i* ]]; then
     stty -ixon 2>/dev/null
 fi
 
-_FZF_FD="$(command -v fd || command -v fdfind || true)"
+# Resolve an executable path, not a Bash alias/function. On Debian, users often
+# define "fd" as an alias for "fdfind"; command -v would return that alias text.
+_FZF_FD="$(type -P fd || type -P fdfind || true)"
 
 # ==============================================================================
 # 2. Shared appearance — Ghostty Green
