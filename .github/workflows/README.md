@@ -27,7 +27,7 @@ Helpers live in [`../scripts/`](../scripts/):
 ## Local
 
 ```bash
-shellcheck -S error install.sh .github/scripts/*.sh config/bash/env.sh config/bash/rc.d/*.sh home/.bashrc home/.profile
+shellcheck -S error install.sh .github/scripts/*.sh config/bash/env.sh config/bash/rc.d/*.sh home/.bashrc home/.profile .envrc config/direnv/direnvrc
 shfmt -d -i 2 install.sh .github/scripts
 ./.github/scripts/test-install-smoke.sh
 ./.github/scripts/test-install-idempotent.sh

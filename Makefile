@@ -11,7 +11,7 @@ help:
 	  'install-shell-only      ./install.sh --shell-only (no git identity)' \
 	  'install-shell-with-git  ./install.sh --shell-only --with-git' \
 	  'lint                    ShellCheck + shfmt' \
-	  'shellcheck              ShellCheck on install.sh, CI scripts, config/bash and the shell dotfiles' \
+	  'shellcheck              ShellCheck on install.sh, CI scripts, config/bash, config/direnv, .envrc and the shell dotfiles' \
 	  'shfmt                   shfmt -d -i 2 install.sh .github/scripts' \
 	  'smoke                   ./.github/scripts/test-install-smoke.sh' \
 	  'idempotent              ./.github/scripts/test-install-idempotent.sh' \
@@ -33,7 +33,7 @@ install-shell-with-git:
 lint: shellcheck shfmt
 
 shellcheck:
-	shellcheck -S error install.sh .github/scripts/*.sh config/bash/env.sh config/bash/rc.d/*.sh home/.bashrc home/.profile
+	shellcheck -S error install.sh .github/scripts/*.sh config/bash/env.sh config/bash/rc.d/*.sh home/.bashrc home/.profile .envrc config/direnv/direnvrc
 
 shfmt:
 	shfmt -d -i 2 install.sh .github/scripts

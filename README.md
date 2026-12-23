@@ -97,13 +97,26 @@ Rules, and what enforces them (`make startup`):
 Where does a new line go?
 
 1. Does `ssh host cmd`, cron or a desktop app need it (PATH, `EDITOR`)? `env.sh`.
-2. Is it true only on this machine, or a secret? `~/.bashrc.local`. For secrets prefer direnv (`.envrc.local`): an exported token reaches every child process. Start from `config/bash/bashrc.local.example`; `install.sh` never links `*.local` files.
+2. Is it true only on this machine, or a secret? `~/.bashrc.local`. For secrets prefer direnv (`.envrc.local`, see [direnv](#direnv)): an exported token reaches every child process. Start from `config/bash/bashrc.local.example`; `install.sh` never links `*.local` files.
 3. Does it belong to one terminal or to the server role? `80-terminal-ghostty` or `05-role`.
 4. Otherwise it goes in the module whose phase matches. Add a module only for a new phase.
 
 Debugging: `DOTFILES_TRACE=1 bash -i` prints each module as it loads, and `bash --norc` gives a clean shell. `install.sh` removes links an older layout left behind (`pruned: <path>`).
 
 Known sharp edges, documented in `10-shell.sh` and not changed here: `failglob` makes the `nullglob` line inert, `dotglob` makes `rm -rf *` remove `.git`, and vi mode and history size are set in both `10-shell.sh` and `~/.inputrc` (Ghostty's injected start-up needs both).
+
+### direnv
+
+The same ownership rule applies to direnv: one file per kind of content.
+
+| File | Owner | Holds |
+| --- | --- | --- |
+| `config/direnv/direnv.toml` | user (repo) | behaviour of direnv itself; `log_filter = "^$"` hides status, loading and diff lines while errors still show |
+| `config/direnv/direnvrc` | user (repo) | helpers every project shares: `check_tools`, `check_git_hook`. Sourced **without** `direnv allow`, so it is trusted code; review it like `~/.bashrc` |
+| `.envrc` | project (repo) | project facts only: the tools the Makefile needs, the pre-commit hook check |
+| `.envrc.local` | this machine | local overrides and secrets for this project; ignored via `*.local` |
+
+Rules: an `.envrc` runs on every `cd`, so it is fast, warns instead of acting, and never installs or writes anything. Personal preferences (colours, log noise) belong to the user config, not to a project. Setting `DIRENV_LOG_FORMAT` inside an `.envrc` does not silence its own load, which is why that setting lives in `direnv.toml`. `.envrc` guards its helper calls with `declare -F`, so a fresh clone loads cleanly before `make install` has linked `direnvrc`. If direnv warns that the `pre-commit` hook is missing, run `pre-commit install`; without it, local secret scanning is off until CI.
 
 ## Shell completions
 

@@ -1,0 +1,27 @@
+# shellcheck shell=bash
+# ~/.config/direnv/direnvrc
+# owner: portable   scope: every .envrc   tracked: yes
+#
+# Helpers shared by all projects. direnv sources this file before each .envrc
+# WITHOUT asking for `direnv allow`, so it is trusted code: change it with the
+# same care as ~/.bashrc, and never pull it from anywhere but this repository.
+#
+# Contract: helpers only warn (log_error); they never install, write or
+# download anything, because an .envrc runs on every `cd`.
+
+# check_tools TOOL...: one error line per tool missing from PATH.
+check_tools() {
+  local tool
+  for tool in "$@"; do
+    has "$tool" || log_error "missing tool: $tool"
+  done
+}
+
+# check_git_hook NAME: error when this clone has no executable hook NAME, e.g.
+# `check_git_hook pre-commit`. Git decides where hooks live (`rev-parse
+# --git-path`), so linked worktrees resolve to the main repository's hooks.
+check_git_hook() {
+  local hook
+  hook="$(git rev-parse --git-path "hooks/$1" 2>/dev/null)" || return 0
+  [[ -x $hook ]] || log_error "git hook '$1' is not installed in this clone"
+}
