@@ -5,6 +5,7 @@
 # Main shortcuts:
 #   Ctrl-R         Interactive history picker; selected command replaces prompt
 #   Ctrl-T         File/directory picker; selected paths are inserted safely
+#   ff             Standalone file picker; prints shell-escaped selected paths
 #   Ctrl-X Ctrl-T  Alternate file-picker shortcut
 #
 # Selection never executes a command. Enter inserts the selection; Esc cancels.
@@ -105,7 +106,7 @@ __fzf_history() {
 # File shortcuts:
 #   Enter       Insert selected path(s), shell-escaped; does not execute
 #   Tab         Mark/unmark an item for multi-selection
-#   Ctrl-A      Select all and accept
+#   Ctrl-A      Select all (press Enter to confirm)
 #   Ctrl-O      Open current item in Neovim
 #   Ctrl-Y      Copy selected path(s) to X11 clipboard (requires xclip)
 #   Ctrl-S      Toggle sorting
@@ -123,8 +124,9 @@ __fzf_history() {
 #   Binary      -> file metadata; never dump binary bytes into the terminal
 #
 # %q quoting protects spaces and shell metacharacters in selected filenames.
-__fzf_files() {
-    local selected path quoted insertion left right
+# Shared selector: returns the selected raw paths, one per line.
+# Keeping selection separate lets both ff and the Readline widget reuse one UI.
+__fzf_files_select() {
     local -a candidates
 
     if [[ -n $_FZF_FD ]]; then
@@ -139,28 +141,48 @@ __fzf_files() {
         )
     fi
 
-    (("${#candidates[@]}")) || return 0
+    (("\${#candidates[@]}")) || return 0
 
-    selected="$(
-        printf '%s\n' "${candidates[@]}" |
-            fzf \
-                --multi \
-                --prompt=' files ❯ ' \
-                --header='Tab: select · Enter: insert · Ctrl-O: nvim · F2: preview' \
-                --preview='if [[ -d {} ]]; then if command -v eza >/dev/null 2>&1; then eza --tree --level=2 --color=always --icons=auto -- {}; else ls -lah -- {}; fi; elif [[ -f {} ]]; then mime=$(file --mime-type -b -- {} 2>/dev/null); case "$mime" in image/*) if command -v chafa >/dev/null 2>&1; then chafa --size="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}" -- {}; else file -- {}; fi ;; text/*|application/json|application/xml|application/javascript|application/x-shellscript) if command -v batcat >/dev/null 2>&1; then batcat --style=numbers,changes --color=always --paging=never -- {}; elif command -v bat >/dev/null 2>&1; then bat --style=numbers,changes --color=always --paging=never -- {}; else sed -n "1,300p" -- {}; fi ;; *) file -- {} ;; esac; else printf "No preview available\\n"; fi 2>/dev/null | head -300' \
-                --preview-window='right,55%,wrap,border-left' \
-                --bind='ctrl-a:select-all+accept' \
-                --bind='ctrl-o:execute(nvim -- {})' \
-                --bind='ctrl-s:toggle-sort' \
-                --bind='ctrl-d:half-page-down,ctrl-u:half-page-up' \
-                --bind='ctrl-y:execute-silent(printf "%s\\n" {+} | xclip -selection clipboard 2>/dev/null)' \
-                --bind='f2:toggle-preview' \
-                --bind='f3:change-preview-window(right,55%,wrap,border-left|right,70%,wrap,border-left|down,65%,wrap,border-top)' \
-                --bind='f4:change-preview-window(right,55%,wrap,border-left|down,65%,wrap,border-top)' \
-                --bind='f5:toggle-preview' \
-                --bind='ctrl-right:change-preview-window(right,65%,wrap,border-left|right,75%,wrap,border-left|right,85%,wrap,border-left)'
-    )" || return 0
+    printf '%s\n' "\${candidates[@]}" |
+        fzf \
+            --multi \
+            --prompt=' files ❯ ' \
+            --header='Tab: select · Enter: confirm · Ctrl-O: nvim · F2: preview' \
+            --preview='if [[ -d {} ]]; then if command -v eza >/dev/null 2>&1; then eza --tree --level=2 --color=always --icons=auto -- {}; else ls -lah -- {}; fi; elif [[ -f {} ]]; then mime=$(file --mime-type -b -- {} 2>/dev/null); case "$mime" in image/*) if command -v chafa >/dev/null 2>&1; then chafa --size="\${FZF_PREVIEW_COLUMNS}x\${FZF_PREVIEW_LINES}" -- {}; else file -- {}; fi ;; text/*|application/json|application/xml|application/javascript|application/x-shellscript) if command -v batcat >/dev/null 2>&1; then batcat --style=numbers,changes --color=always --paging=never -- {}; elif command -v bat >/dev/null 2>&1; then bat --style=numbers,changes --color=always --paging=never -- {}; else sed -n "1,300p" -- {}; fi ;; *) file -- {} ;; esac; else printf "No preview available\\n"; fi 2>/dev/null | head -300' \
+            --preview-window='right,55%,wrap,border-left' \
+            --bind='ctrl-a:select-all' \
+            --bind='ctrl-o:execute(nvim -- {})' \
+            --bind='ctrl-s:toggle-sort' \
+            --bind='ctrl-d:half-page-down,ctrl-u:half-page-up' \
+            --bind='ctrl-y:execute-silent(printf "%s\\n" {+} | xclip -selection clipboard 2>/dev/null)' \
+            --bind='f2:toggle-preview' \
+            --bind='f3:change-preview-window(right,55%,wrap,border-left|right,70%,wrap,border-left|down,65%,wrap,border-top)' \
+            --bind='f4:change-preview-window(right,55%,wrap,border-left|down,65%,wrap,border-top)' \
+            --bind='f5:toggle-preview' \
+            --bind='ctrl-right:change-preview-window(right,65%,wrap,border-left|right,75%,wrap,border-left|right,85%,wrap,border-left)'
+}
 
+# Standalone file picker.
+# Prints shell-escaped selections for safe copy/paste into a Bash command.
+# For paths containing newlines, use the Readline widget instead.
+ff() {
+    local selected path quoted
+
+    selected="$(__fzf_files_select)" || return 0
+    [[ -n $selected ]] || return 0
+
+    while IFS= read -r path; do
+        [[ -n $path ]] || continue
+        printf -v quoted '%q' "$path"
+        printf '%s\n' "$quoted"
+    done <<< "$selected"
+}
+
+# Readline widget: insert selected paths at the cursor without executing them.
+__fzf_files() {
+    local selected path quoted insertion left right
+
+    selected="$(__fzf_files_select)" || return 0
     [[ -n $selected ]] || return 0
 
     insertion=''
@@ -172,13 +194,11 @@ __fzf_files() {
 
     [[ -n $insertion ]] || return 0
 
-    # Insert at the cursor, preserving any text to its right.
-    left=${READLINE_LINE:0:READLINE_POINT}
-    right=${READLINE_LINE:READLINE_POINT}
-    READLINE_LINE="${left}${insertion}${right}"
-    READLINE_POINT=$((${#left} + ${#insertion}))
+    left=\${READLINE_LINE:0:READLINE_POINT}
+    right=\${READLINE_LINE:READLINE_POINT}
+    READLINE_LINE="\${left}\${insertion}\${right}"
+    READLINE_POINT=$(("\${#left}" + "\${#insertion}"))
 }
-
 # ==============================================================================
 # 5. Readline bindings
 # ==============================================================================
