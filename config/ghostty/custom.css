@@ -1,0 +1,74 @@
+/*
+ * Ghostty GTK chrome — Ghostty Green
+ *
+ * Keep GTK's titlebar and tab widgets inside the terminal palette.
+ * This stylesheet is loaded by Ghostty only; it does not affect GNOME apps.
+ */
+
+headerbar,
+headerbar.titlebar {
+  background: #020603;
+  color: #B8E8BC;
+  border: 0;
+  box-shadow: none;
+}
+
+headerbar label,
+headerbar button,
+headerbar image,
+headerbar windowcontrols button {
+  color: #B8E8BC;
+}
+
+headerbar button {
+  background: transparent;
+  box-shadow: none;
+}
+
+headerbar button:hover {
+  background: #102916;
+}
+
+tabbar,
+tabbar tabbox {
+  background: #020603;
+  color: #B8E8BC;
+  border: 0;
+  box-shadow: none;
+}
+
+tabbar tabbox tab {
+  background: #07100A;
+  color: #83B98B;
+  border: 0;
+  border-right: 1px solid #102916;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 5px 12px;
+}
+
+tabbar tabbox tab:selected {
+  background: #0B1C0E;
+  color: #B8E8BC;
+  box-shadow: inset 0 -2px #4ED66D;
+}
+
+tabbar tabbox tab:hover:not(:selected) {
+  background: #0A170C;
+  color: #B8E8BC;
+}
+
+tabbar tabbox tab label {
+  color: inherit;
+}
+
+tabbar button {
+  color: #83B98B;
+  background: transparent;
+  box-shadow: none;
+}
+
+tabbar button:hover {
+  color: #B8E8BC;
+  background: #102916;
+}
