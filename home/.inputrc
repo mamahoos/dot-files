@@ -1,78 +1,154 @@
-# Readline for bash(1). Complements ~/.bashrc; keep Debian keybindings.
+# Readline configuration for Bash.
+# Vi editing with predictable motions, useful insert-mode controls, and
+# terminal-aware navigation. Keep this file portable across Linux terminals.
 
 # ======================================================================
-# Debian base
+# System defaults / character encoding
 # ======================================================================
+
 $include /etc/inputrc
 
-# ======================================================================
-# UTF-8
-# ======================================================================
-# Persian aliases in rc.d/20-aliases.sh need 8-bit characters intact.
-# enable-meta-key keeps Alt as a Meta prefix (not 8th-bit); convert-meta
-# stays off so UTF-8 is not rewritten as ESC sequences.
-set enable-meta-key on
-set input-meta      on
-set output-meta     on
-set convert-meta    off
+set editing-mode             vi
+set enable-meta-key          on
+set input-meta               on
+set output-meta              on
+set convert-meta             off
+set enable-bracketed-paste   on
+
+# Escape is both a mode switch and the prefix for terminal key sequences.
+# Keep the ambiguity window short enough to make vi-mode feel responsive.
+set keyseq-timeout           350
+
+# Do not beep for invalid keys / failed completion.
+set bell-style               none
 
 # ======================================================================
-# Editing
+# Vi mode indicators — Ghostty
 # ======================================================================
-# /etc/inputrc emacs Home/End bindings do not apply in vi mode.
-set editing-mode vi
-# Visible + DECSCUSR + OSC 12. Command mode gets a yellow-green block
-# (#C9D66A) and a
-# leading "N ", insert a blinking green underline (DECSCUSR 3; the native
-# blink hides the glyph on its off frames). The Ghostty custom shaders key
-# off the same shape/color — they read the underline back from the frame
-# to sync its glow/smear with that blink — so each mode gets its own cursor
-# effect (config/ghostty/shaders/*: aura+sweep vs. smear).
+# Keep the cursor shape and OSC 12 color synchronized with the mode.
+# The shader set in config/ghostty/shaders uses these cursor styles too:
+# command mode: steady block + muted yellow-green
+# insert mode:  blinking underline + neon green
+
 set show-mode-in-prompt on
 set vi-cmd-mode-string "\1\e[2 q\e]12;#C9D66A\a\2N "
 set vi-ins-mode-string "\1\e[3 q\e]12;#7CFF88\a\2"
 
+# ======================================================================
+# Vi command mode
+# ======================================================================
+
 $if mode=vi
 set keymap vi-command
-"\eOP":  vi-insert
-"k":     history-search-backward
-"j":     history-search-forward
+
+# History navigation: k = older, j = newer. Search respects the current
+# command-line prefix, which is much more useful than raw history scrolling.
+"k": history-search-backward
+"j": history-search-forward
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward
+"\C-p": previous-history
+"\C-n": next-history
+"\C-r": reverse-search-history
+
+# Familiar readline controls remain available in command mode.
+"\C-a": beginning-of-line
+"\C-e": end-of-line
+"\C-b": backward-char
+"\C-f": forward-char
+"\C-l": clear-screen
+
+# Explicit Home / End / Delete support across common terminal sequences.
+"\e[H": beginning-of-line
+"\e[F": end-of-line
+"\eOH": beginning-of-line
+"\eOF": end-of-line
 "\e[1~": beginning-of-line
 "\e[4~": end-of-line
 "\e[3~": delete-char
 
+# Keep the command-mode cursor in control after Escape.
+"\e": vi-movement-mode
+
+# ======================================================================
+# Vi insert mode
+# ======================================================================
+
 set keymap vi-insert
-"\C-w":     backward-kill-word
-"\e[A":     history-search-backward
-"\e[B":     history-search-forward
-"\e[1~":    beginning-of-line
-"\e[4~":    end-of-line
-"\e[3~":    delete-char
-"\e[1;5C":  forward-word
-"\e[1;5D":  backward-word
+
+# Escape / Ctrl-[ return to vi command mode (Readline's native behavior).
+"\C-[": vi-movement-mode
+
+# Standard editing controls. These are intentionally available in insert
+# mode so small edits do not require switching modes.
+"\C-a": beginning-of-line
+"\C-e": end-of-line
+"\C-b": backward-char
+"\C-f": forward-char
+"\C-p": previous-history
+"\C-n": next-history
+"\C-r": reverse-search-history
+"\C-l": clear-screen
+"\C-k": kill-line
+"\C-u": unix-line-discard
+"\C-w": backward-kill-word
+"\C-y": yank
+"\C-_": undo
+"\C-t": transpose-chars
+"\C-h": backward-delete-char
+"\C-?": backward-delete-char
+
+# Word navigation: Ctrl+Left/Right and Alt+Left/Right.
+"\e[1;5D": backward-word
+"\e[1;5C": forward-word
+"\e[5D": backward-word
+"\e[5C": forward-word
+"\e[1;3D": backward-word
+"\e[1;3C": forward-word
+"\eb": backward-word
+"\ef": forward-word
+
+# Delete a word with Ctrl+Delete / Alt+Delete; delete backwards with
+# Alt+Backspace. Keep Ctrl+W as the familiar backward-kill-word shortcut.
+"\e[3;5~": kill-word
+"\e[3;3~": kill-word
+"\e\C-?": backward-kill-word
+
+# Home / End / Delete — both CSI and application-keypad variants.
+"\e[H": beginning-of-line
+"\e[F": end-of-line
+"\eOH": beginning-of-line
+"\eOF": end-of-line
+"\e[1~": beginning-of-line
+"\e[4~": end-of-line
+"\e[3~": delete-char
+
+# History search while typing a prefix.
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward
+
+# Convenient last-argument recall.
+"\e.": yank-last-arg
+"\e_": yank-last-arg
+
 $endif
 
 # ======================================================================
-# History
+# History / completion
 # ======================================================================
-# history-size matches rc.d/10-shell.sh HISTSIZE (overrides HISTSIZE when set).
+
+# Keep in sync with HISTSIZE in config/bash/rc.d/10-shell.sh.
 set history-size 5000
 
-# ======================================================================
-# Completion
-# ======================================================================
-# Complements shopt: progcomp, complete_fullquote, dotglob.
-# Colors follow dircolors / color_prompt in rc.d/10-shell.sh and rc.d/40-prompt.sh.
-set completion-ignore-case     on
-set match-hidden-files         on
-set skip-completed-text        on
-set colored-stats              on
-set colored-completion-prefix  on
-set visible-stats              on
-set mark-symlinked-directories on
-set show-all-if-ambiguous      on
-
-# ======================================================================
-# Paste
-# ======================================================================
-set enable-bracketed-paste on
+set completion-ignore-case      on
+set match-hidden-files          on
+set skip-completed-text         on
+set colored-stats               on
+set colored-completion-prefix   on
+set visible-stats                on
+set mark-symlinked-directories  on
+set show-all-if-ambiguous        on
