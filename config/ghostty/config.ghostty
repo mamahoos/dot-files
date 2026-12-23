@@ -113,6 +113,12 @@ window-padding-balance = true
 window-padding-color = extend
 
 window-theme = ghostty
+window-titlebar-background = 020603
+window-titlebar-foreground = B8E8BC
+
+# Keep GTK's tab/titlebar chrome in the Ghostty Green palette.
+gtk-custom-css = ~/.config/ghostty/custom.css
+gtk-toolbar-style = flat
 
 # Hide the native overlay scrollbar; scrolling still works with mouse and keys.
 scrollbar = never
