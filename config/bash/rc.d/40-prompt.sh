@@ -202,14 +202,17 @@ _prompt_virtualenv() {
 # Bash 5.0+ exposes EPOCHREALTIME, so store integer microseconds without
 # spawning an external process. Bash 4.4 gets a lower-resolution fallback.
 _PROMPT_COMMAND_START=-1
+_PROMPT_COMMAND_START_USEC=0
 _PROMPT_COMMAND_CLOCK=none
 
 if ((BASH_VERSINFO[0] >= 5)); then
     _PROMPT_COMMAND_CLOCK=epoch
-    if [[ "${PS0-}" != *'_PROMPT_COMMAND_START=10#'* ]]; then
-        # The zero-length substring evaluates the assignment but prints nothing.
+    if [[ "${PS0-}" != *'_PROMPT_COMMAND_START_SEC=10#'* ]]; then
+        # Keep seconds and microseconds separate: a combined epoch-microsecond
+        # integer is unnecessary and makes the arithmetic harder to audit.
+        # The zero-length substring evaluates both assignments without output.
         # shellcheck disable=SC2016
-        PS0="${PS0-}"'${BASH_VERSION:0:$((_PROMPT_COMMAND_START=10#${EPOCHREALTIME/./},0))}'
+        PS0="${PS0-}"'${BASH_VERSION:0:$((_PROMPT_COMMAND_START=10#${EPOCHREALTIME%.*},_PROMPT_COMMAND_START_USEC=10#${EPOCHREALTIME#*.},0))}'
     fi
 elif ((BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4))); then
     _PROMPT_COMMAND_CLOCK=seconds
@@ -236,6 +239,8 @@ _prompt_build() {
     local command_duration=0
     local duration_segment=''
     local now
+    local now_usec
+    local elapsed_usec
 
     if ((last_status != 0)); then
         chevron_color="${_RED}"
@@ -251,8 +256,10 @@ _prompt_build() {
     if ((_PROMPT_COMMAND_START >= 0)); then
         case "$_PROMPT_COMMAND_CLOCK" in
             epoch)
-                now="${EPOCHREALTIME/./}"
-                command_duration=$(((10#$now - _PROMPT_COMMAND_START) / 1000000))
+                now="${EPOCHREALTIME%.*}"
+                now_usec="${EPOCHREALTIME#*.}"
+                elapsed_usec=$(((10#$now - _PROMPT_COMMAND_START) * 1000000 + 10#$now_usec - _PROMPT_COMMAND_START_USEC))
+                command_duration=$((elapsed_usec / 1000000))
                 ;;
             seconds)
                 command_duration=$((SECONDS - _PROMPT_COMMAND_START))
