@@ -199,15 +199,15 @@ _prompt_virtualenv() {
 # before executing it. Unlike DEBUG, it does not fire for prompt hooks,
 # functions, or each simple command inside a compound command.
 #
-# Bash 5.0+ exposes EPOCHREALTIME, so store integer microseconds without
-# spawning an external process. Bash 4.4 gets a lower-resolution fallback.
+# Bash 5.0+ exposes EPOCHREALTIME, so store seconds and microseconds
+# separately without spawning an external process. Bash 4.4 gets a lower-resolution fallback.
 _PROMPT_COMMAND_START=-1
 _PROMPT_COMMAND_START_USEC=0
 _PROMPT_COMMAND_CLOCK=none
 
 if ((BASH_VERSINFO[0] >= 5)); then
     _PROMPT_COMMAND_CLOCK=epoch
-    if [[ "${PS0-}" != *'_PROMPT_COMMAND_START_SEC=10#'* ]]; then
+    if [[ "${PS0-}" != *'_PROMPT_COMMAND_START=10#'* ]]; then
         # Keep seconds and microseconds separate: a combined epoch-microsecond
         # integer is unnecessary and makes the arithmetic harder to audit.
         # The zero-length substring evaluates both assignments without output.
