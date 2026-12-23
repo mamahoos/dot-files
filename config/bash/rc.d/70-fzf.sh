@@ -1,54 +1,199 @@
 # rc.d: owner=portable scope=interactive phase=fzf
+#
+# FZF — Ghostty Green / Bash + Readline
+# ------------------------------------------------------------------------------
+# Main shortcuts:
+#   Ctrl-R         Interactive history picker; selected command replaces prompt
+#   Ctrl-T         File/directory picker; selected paths are inserted safely
+#   Ctrl-X Ctrl-T  Alternate file-picker shortcut
+#
+# Selection never executes a command. Enter inserts the selection; Esc cancels.
 
 # ==============================================================================
-# FZF CONFIGURATION — Ghostty Green Theme
+# 1. Terminal and dependencies
 # ==============================================================================
-
-# ------------------------------------------------------------------------------
-# Terminal
-# ------------------------------------------------------------------------------
 
 if [[ $- == *i* ]]; then
-    # Allow Ctrl+S to reach fzf instead of triggering terminal XOFF.
+    # Let Ctrl-S reach fzf instead of triggering terminal XOFF.
     stty -ixon 2>/dev/null
 fi
 
-# ------------------------------------------------------------------------------
-# Global options
-# ------------------------------------------------------------------------------
+_FZF_FD="$(command -v fd || command -v fdfind || true)"
 
+# ==============================================================================
+# 2. Shared appearance — Ghostty Green
+# ==============================================================================
 
 export FZF_DEFAULT_OPTS='
 --no-mouse
---height=75%
---select-1
---reverse
---multi
+--height=80%
+--layout=reverse
 --info=inline
 --border=rounded
---padding=0,1
-
---color=fg:#95C099,bg:-1,fg+:#ACE3AE,bg+:#23442B,hl:#70B480,hl+:#6ACD73,border:#2E3A30,info:#70B480,prompt:#6ACD73,pointer:#5AC870,marker:#9EA660,spinner:#5AC870,header:#79B2B2
-
---preview="if file --mime-encoding -b -- {} | grep -qx binary; then file -- {}; else batcat --style=numbers --color=always -- {}; fi 2>/dev/null | head -300"
---preview-window=right:50%:wrap
-
---bind="f2:toggle-preview"
---bind="f3:change-preview-window(right,50%,border-left|right,70%,border-left|down,70%,border-top)"
---bind="f4:change-preview-window(down,90%,border-top|right,50%,border-left)"
---bind="f5:change-preview-window(hidden|right,99%,border-left)"
-
---bind="ctrl-right:change-preview-window(right,60%,border-left|right,70%,border-left|right,80%,border-left)"
---bind="ctrl-s:toggle-sort"
---bind="ctrl-o:execute(nvim {})"
-
---bind="ctrl-d:half-page-down"
---bind="ctrl-u:half-page-up"
---bind="ctrl-a:select-all+accept"
---bind="ctrl-y:execute-silent(echo {+} | xclip -selection clipboard)"
+--margin=1
+--padding=1
+--scroll-off=3
+--cycle
+--color=fg:#B8E8BC,bg:#020603,fg+:#E0F5E2,bg+:#102A16
+--color=hl:#4ED66D,hl+:#4ED66D
+--color=border:#145C25,separator:#145C25
+--color=info:#6F9B76,prompt:#4ED66D,pointer:#4ED66D
+--color=marker:#4ED66D,spinner:#4ED66D,header:#6F9B76
 '
+
+# ==============================================================================
+# 3. History picker — Ctrl-R
+# ==============================================================================
+
+# Source order is newest-first. awk removes duplicate commands while keeping
+# their newest occurrence. The picker is deliberately read-only.
+#
+# History shortcuts:
+#   Enter       Replace the current prompt with the selected command
+#   Esc/Ctrl-C  Cancel; preserve the current prompt
+#   Ctrl-R      Toggle fzf sorting (chronological input vs relevance)
+#   Ctrl-N/P    Move down/up
+#   Ctrl-D/U    Half-page down/up
+#   Ctrl-Y      Copy selected command to X11 clipboard (requires xclip)
+#   F2/F5       Toggle preview
+#   F3          Cycle preview position and size
+#
+# Preview displays the command as Bash source. It never runs it.
+__fzf_history() {
+    local selected
+    local -a history_items
+
+    mapfile -t history_items < <(
+        builtin history |
+            sed -E 's/^ *[0-9]+ +//' |
+            tac |
+            awk 'NF && !seen[$0]++'
+    )
+
+    (("${#history_items[@]}")) || return 0
+
+    selected="$(
+        printf '%s\n' "${history_items[@]}" |
+            fzf \
+                --no-sort \
+                --no-multi \
+                --prompt=' history ❯ ' \
+                --header='Enter: insert · Ctrl-R: sort · F2: preview · Esc: cancel' \
+                --preview='printf "%s\\n" {} | (batcat --language=bash --style=plain --color=always 2>/dev/null || bat --language=bash --style=plain --color=always 2>/dev/null || cat)' \
+                --preview-window='down,35%,wrap,border-top' \
+                --bind='ctrl-r:toggle-sort' \
+                --bind='ctrl-d:half-page-down,ctrl-u:half-page-up' \
+                --bind='ctrl-y:execute-silent(printf "%s" {} | xclip -selection clipboard 2>/dev/null)' \
+                --bind='f2:toggle-preview' \
+                --bind='f3:change-preview-window(down,35%,wrap,border-top|right,55%,wrap,border-left|right,70%,wrap,border-left)' \
+                --bind='f5:toggle-preview'
+    )" || return 0
+
+    # Replace the command line; never execute history automatically.
+    READLINE_LINE=$selected
+    READLINE_POINT=${#READLINE_LINE}
+}
+
+# ==============================================================================
+# 4. File picker — Ctrl-T / Ctrl-X Ctrl-T
+# ==============================================================================
+
+# Candidate source:
+#   fd/fdfind: respects ignore rules, includes hidden entries, skips .git.
+#   find: portable fallback; excludes .git but does not read ignore files.
+#
+# File shortcuts:
+#   Enter       Insert selected path(s), shell-escaped; does not execute
+#   Tab         Mark/unmark an item for multi-selection
+#   Ctrl-A      Select all and accept
+#   Ctrl-O      Open current item in Neovim
+#   Ctrl-Y      Copy selected path(s) to X11 clipboard (requires xclip)
+#   Ctrl-S      Toggle sorting
+#   Ctrl-D/U    Half-page down/up
+#   F2/F5       Toggle preview
+#   F3          Cycle preview position and size
+#   F4          Switch right/bottom preview
+#   Ctrl-Right  Increase right-side preview width
+#   Esc/Ctrl-C  Cancel without changing the command line
+#
+# Preview:
+#   Directories -> eza tree (or ls fallback)
+#   Text        -> bat/batcat with line numbers (or sed fallback)
+#   Images      -> chafa when installed; otherwise file metadata
+#   Binary      -> file metadata; never dump binary bytes into the terminal
+#
+# %q quoting protects spaces and shell metacharacters in selected filenames.
+__fzf_files() {
+    local selected path quoted insertion left right
+    local -a candidates
+
+    if [[ -n $_FZF_FD ]]; then
+        mapfile -t candidates < <(
+            "$_FZF_FD" --hidden --follow --type f --type d \
+                --exclude .git --exclude .cache . 2>/dev/null
+        )
+    else
+        mapfile -t candidates < <(
+            find . -path './.git' -prune -o \
+                \( -type f -o -type d \) -print 2>/dev/null
+        )
+    fi
+
+    (("${#candidates[@]}")) || return 0
+
+    selected="$(
+        printf '%s\n' "${candidates[@]}" |
+            fzf \
+                --multi \
+                --prompt=' files ❯ ' \
+                --header='Tab: select · Enter: insert · Ctrl-O: nvim · F2: preview' \
+                --preview='if [[ -d {} ]]; then if command -v eza >/dev/null 2>&1; then eza --tree --level=2 --color=always --icons=auto -- {}; else ls -lah -- {}; fi; elif [[ -f {} ]]; then mime=$(file --mime-type -b -- {} 2>/dev/null); case "$mime" in image/*) if command -v chafa >/dev/null 2>&1; then chafa --size="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}" -- {}; else file -- {}; fi ;; text/*|application/json|application/xml|application/javascript|application/x-shellscript) if command -v batcat >/dev/null 2>&1; then batcat --style=numbers,changes --color=always --paging=never -- {}; elif command -v bat >/dev/null 2>&1; then bat --style=numbers,changes --color=always --paging=never -- {}; else sed -n "1,300p" -- {}; fi ;; *) file -- {} ;; esac; else printf "No preview available\\n"; fi 2>/dev/null | head -300' \
+                --preview-window='right,55%,wrap,border-left' \
+                --bind='ctrl-a:select-all+accept' \
+                --bind='ctrl-o:execute(nvim -- {})' \
+                --bind='ctrl-s:toggle-sort' \
+                --bind='ctrl-d:half-page-down,ctrl-u:half-page-up' \
+                --bind='ctrl-y:execute-silent(printf "%s\\n" {+} | xclip -selection clipboard 2>/dev/null)' \
+                --bind='f2:toggle-preview' \
+                --bind='f3:change-preview-window(right,55%,wrap,border-left|right,70%,wrap,border-left|down,65%,wrap,border-top)' \
+                --bind='f4:change-preview-window(right,55%,wrap,border-left|down,65%,wrap,border-top)' \
+                --bind='f5:toggle-preview' \
+                --bind='ctrl-right:change-preview-window(right,65%,wrap,border-left|right,75%,wrap,border-left|right,85%,wrap,border-left)'
+    )" || return 0
+
+    [[ -n $selected ]] || return 0
+
+    insertion=''
+    while IFS= read -r path; do
+        [[ -n $path ]] || continue
+        printf -v quoted '%q' "$path"
+        insertion+="$quoted "
+    done <<< "$selected"
+
+    [[ -n $insertion ]] || return 0
+
+    # Insert at the cursor, preserving any text to its right.
+    left=${READLINE_LINE:0:READLINE_POINT}
+    right=${READLINE_LINE:READLINE_POINT}
+    READLINE_LINE="${left}${insertion}${right}"
+    READLINE_POINT=$(("${#left}" + "${#insertion}"))
+}
+
+# ==============================================================================
+# 5. Readline bindings
+# ==============================================================================
+
+# These bindings are loaded after ~/.inputrc and intentionally take precedence.
+bind -x '"\C-r": __fzf_history'
+bind -x '"\C-t": __fzf_files'
+bind -x '"\C-x\C-t": __fzf_files'
+
+# ==============================================================================
+# 6. Cleanup
+# ==============================================================================
+
+unset _FZF_FD
 
 # ==============================================================================
 # END
 # ==============================================================================
-
