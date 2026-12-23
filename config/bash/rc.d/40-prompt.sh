@@ -195,24 +195,29 @@ _prompt_virtualenv() {
     printf '[%s]' "$environment"
 }
 
-_prompt_command_start() {
-    case "${FUNCNAME[1]:-}" in
-        _prompt_*|__ghostty_hook*)
-            return
-            ;;
-    esac
-
-    case "$BASH_COMMAND" in
-        _prompt_build*|_prompt_command_start*|__ghostty_hook*|_PROMPT_COMMAND_START=*)
-            return
-            ;;
-    esac
-
-    _PROMPT_COMMAND_START=$SECONDS
-}
-
+# PS0 is expanded by Bash after it reads a command and immediately
+# before executing it. Unlike DEBUG, it does not fire for prompt hooks,
+# functions, or each simple command inside a compound command.
+#
+# Bash 5.0+ exposes EPOCHREALTIME, so store integer microseconds without
+# spawning an external process. Bash 4.4 gets a lower-resolution fallback.
 _PROMPT_COMMAND_START=-1
-trap '_prompt_command_start' DEBUG
+_PROMPT_COMMAND_CLOCK=none
+
+if ((BASH_VERSINFO[0] >= 5)); then
+    _PROMPT_COMMAND_CLOCK=epoch
+    if [[ "${PS0-}" != *'_PROMPT_COMMAND_START=10#'* ]]; then
+        # The zero-length substring evaluates the assignment but prints nothing.
+        # shellcheck disable=SC2016
+        PS0="${PS0-}"'${BASH_VERSION:0:$((_PROMPT_COMMAND_START=10#${EPOCHREALTIME/./},0))}'
+    fi
+elif ((BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4))); then
+    _PROMPT_COMMAND_CLOCK=seconds
+    if [[ "${PS0-}" != *'_PROMPT_COMMAND_START=SECONDS'* ]]; then
+        # shellcheck disable=SC2016
+        PS0="${PS0-}"'${BASH_VERSION:0:$((_PROMPT_COMMAND_START=SECONDS,0))}'
+    fi
+fi
 
 # Snapshot $? first, then restore it so later PROMPT_COMMAND hooks
 # (Ghostty __ghostty_hook) still see the command status.
@@ -230,6 +235,7 @@ _prompt_build() {
     local prompt_path
     local command_duration=0
     local duration_segment=''
+    local now
 
     if ((last_status != 0)); then
         chevron_color="${_RED}"
@@ -243,7 +249,15 @@ _prompt_build() {
         virtualenv_segment=" ${_DIM}${virtualenv}${_RESET}"
     fi
     if ((_PROMPT_COMMAND_START >= 0)); then
-        command_duration=$((SECONDS - _PROMPT_COMMAND_START))
+        case "$_PROMPT_COMMAND_CLOCK" in
+            epoch)
+                now="${EPOCHREALTIME/./}"
+                command_duration=$(((10#$now - _PROMPT_COMMAND_START) / 1000000))
+                ;;
+            seconds)
+                command_duration=$((SECONDS - _PROMPT_COMMAND_START))
+                ;;
+        esac
         _PROMPT_COMMAND_START=-1
     fi
     if ((command_duration >= 1)); then
