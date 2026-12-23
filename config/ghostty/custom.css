@@ -41,7 +41,6 @@ headerbar button {
   border: 1px solid transparent;
   border-radius: 7px;
   box-shadow: none;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 headerbar button:hover {
@@ -70,7 +69,6 @@ tabbar tabbox tab {
   border: 1px solid alpha(@terminal_neon, 0.07);
   border-radius: 7px;
   box-shadow: none;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 tabbar tabbox tab:hover:not(:selected) {
