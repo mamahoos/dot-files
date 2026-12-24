@@ -50,12 +50,45 @@ _smoke_assert_link() {
   fi
 }
 
+# config/bash is linked file by file (env.sh, bashrc.local.example, every
+# rc.d/*.sh), not as one directory symlink, so a generated, non-symlinked
+# rc.d/05-identity.sh can sit alongside them. show=1 is the --shell-only
+# profiles (friends, servers, sudo); show=0 is the full profile.
+_smoke_assert_bash_tree() {
+  local config_dest="$1"
+  local show="$2"
+  local entry identity="$config_dest/bash/rc.d/05-identity.sh"
+
+  _smoke_assert_link "$config_dest/bash/env.sh" "$REPO_ROOT/config/bash/env.sh"
+  _smoke_assert_link "$config_dest/bash/bashrc.local.example" "$REPO_ROOT/config/bash/bashrc.local.example"
+
+  shopt -s nullglob
+  for entry in "$REPO_ROOT/config/bash/rc.d"/*.sh; do
+    _smoke_assert_link "$config_dest/bash/rc.d/$(basename "$entry")" "$entry"
+  done
+  shopt -u nullglob
+
+  if ((show)); then
+    if [[ -L "$identity" || ! -f "$identity" ]]; then
+      _smoke_error "expected a generated (non-symlink) file: $identity"
+      return 1
+    fi
+    if ! grep -qF 'PROMPT_SHOW_HOST=1' "$identity"; then
+      _smoke_error "$identity does not enable PROMPT_SHOW_HOST"
+      return 1
+    fi
+  elif [[ -e "$identity" ]]; then
+    _smoke_error "full profile must not have $identity"
+    return 1
+  fi
+}
+
 # ==============================================================================
 # MAIN
 # ==============================================================================
 
 main() {
-  local dest_home dest_config dest_shell cursor_child config_child config_entry
+  local dest_home dest_config dest_shell dest_shell_git cursor_child config_child config_entry
   local config_name
   local cursor_entries=() config_entries=()
 
@@ -91,10 +124,12 @@ main() {
   fi
 
   _smoke_assert_link "$dest_home/.bashrc" "$REPO_ROOT/home/.bashrc"
-  _smoke_assert_link "$dest_config/bash" "$REPO_ROOT/config/bash"
+  _smoke_assert_bash_tree "$dest_config" 0
   _smoke_assert_link "$dest_home/.inputrc" "$REPO_ROOT/home/.inputrc"
   _smoke_assert_link "$dest_home/.gitconfig" "$REPO_ROOT/home/.gitconfig"
   _smoke_assert_link "$dest_home/.gitmessage" "$REPO_ROOT/home/.gitmessage"
+  # Full profile only: the file home/.gitconfig's own [include] reads.
+  _smoke_assert_link "$dest_home/.gitconfig.identity" "$REPO_ROOT/home/.gitconfig.identity"
   _smoke_assert_link "$dest_home/gpg-public-key.asc" "$REPO_ROOT/home/gpg-public-key.asc"
   if [[ -L "$dest_home/.gnupg" ]]; then
     _smoke_error "linked entire .gnupg directory"
@@ -104,10 +139,15 @@ main() {
 
   # Links an older layout left behind are pruned; foreign dangling links stay.
   ln -s "$REPO_ROOT/home/.bash_aliases" "$dest_home/.bash_aliases"
+  ln -s "$REPO_ROOT/config/bash/rc.d/00-does-not-exist.sh" "$dest_config/bash/rc.d/99-retired.sh"
   ln -s "$dest_home/not-ours" "$dest_home/.foreign-dangling"
   "$INSTALL_SH" >/dev/null
   if [[ -L "$dest_home/.bash_aliases" ]]; then
     _smoke_error "stale link into the repo was not pruned"
+    return 1
+  fi
+  if [[ -L "$dest_config/bash/rc.d/99-retired.sh" ]]; then
+    _smoke_error "stale rc.d link into the repo was not pruned"
     return 1
   fi
   if [[ ! -L "$dest_home/.foreign-dangling" ]]; then
@@ -120,13 +160,17 @@ main() {
   DOTFILES_HOME="$dest_shell" XDG_CONFIG_HOME="$dest_shell/.config" "$INSTALL_SH" --shell-only >/dev/null
   _smoke_assert_link "$dest_shell/.inputrc" "$REPO_ROOT/home/.inputrc"
   _smoke_assert_link "$dest_shell/.bashrc" "$REPO_ROOT/home/.bashrc"
-  _smoke_assert_link "$dest_shell/.config/bash" "$REPO_ROOT/config/bash"
+  _smoke_assert_bash_tree "$dest_shell/.config" 1
   if [[ -e "$dest_shell/.gitconfig" ]]; then
     _smoke_error "--shell-only linked .gitconfig"
     return 1
   fi
   if [[ -e "$dest_shell/.gitmessage" ]]; then
     _smoke_error "--shell-only linked .gitmessage"
+    return 1
+  fi
+  if [[ -e "$dest_shell/.gitconfig.identity" ]]; then
+    _smoke_error "--shell-only linked .gitconfig.identity"
     return 1
   fi
   if [[ -e "$dest_shell/.cursor" ]]; then
@@ -149,6 +193,11 @@ main() {
   _smoke_assert_link "$dest_shell_git/.gitconfig" "$REPO_ROOT/home/.gitconfig"
   _smoke_assert_link "$dest_shell_git/.gitmessage" "$REPO_ROOT/home/.gitmessage"
   _smoke_assert_link "$dest_shell_git/.bashrc" "$REPO_ROOT/home/.bashrc"
+  _smoke_assert_bash_tree "$dest_shell_git/.config" 1
+  if [[ -e "$dest_shell_git/.gitconfig.identity" ]]; then
+    _smoke_error "--shell-only --with-git linked .gitconfig.identity"
+    return 1
+  fi
   if [[ -e "$dest_shell_git/.gnupg" ]]; then
     _smoke_error "--shell-only --with-git linked .gnupg"
     return 1
@@ -170,12 +219,24 @@ main() {
     _smoke_error "no children under config/"
     return 1
   fi
-  config_child="${config_entries[0]}"
+  # bash is linked file by file (see _smoke_assert_bash_tree), not as one
+  # directory symlink, so pick a different representative child here.
+  for config_entry in "${config_entries[@]}"; do
+    if [[ "$(basename "$config_entry")" != "bash" ]]; then
+      config_child="$config_entry"
+      break
+    fi
+  done
+  if [[ -z "${config_child:-}" ]]; then
+    _smoke_error "config/ has no directory-symlinked child besides bash"
+    return 1
+  fi
   _smoke_assert_link "$dest_config/$(basename "$config_child")" "$config_child"
 
   for config_entry in "${config_entries[@]}"; do
     config_name="$(basename "$config_entry")"
-    if [[ "$config_name" == "ghostty" || "$config_name" == "vscode" ]]; then
+    # config/bash is asserted separately above (_smoke_assert_bash_tree).
+    if [[ "$config_name" == "bash" || "$config_name" == "ghostty" || "$config_name" == "vscode" ]]; then
       continue
     fi
     _smoke_assert_link "$dest_shell/.config/$config_name" "$config_entry"
