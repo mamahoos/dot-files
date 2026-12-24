@@ -1,0 +1,17 @@
+# ~/.gitconfig.local -- machine- or account-local git settings.
+# owner: machine   tracked: no   installed: never (install.sh never links *.local)
+#
+# ~/.gitconfig includes this path, after ~/.gitconfig.identity, so anything
+# here wins. git silently skips it when the file does not exist.
+#
+# Examples:
+#   # A different identity for this one clone/account:
+#   [user]
+#       name  = someone else
+#       email = someone@example.com
+#
+#   # This server does have mamahoos's key via gpg-agent forwarding:
+#   [commit]
+#       gpgSign = true
+#   [tag]
+#       gpgSign = true

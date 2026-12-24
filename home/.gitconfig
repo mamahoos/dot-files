@@ -1,20 +1,4 @@
-[user]
-    name    = mamahoos
-    email   = mail.mamahoos@gmail.com
-    # signing key: ~/.gnupg/gpg.conf default-key
-    signingkey = 36ECB76080BA15C0BF93CC93B083DC8105E593AE   # gitleaks:allow
-
-[sendemail]
-    smtpServer     = smtp.gmail.com
-    smtpServerPort = 587
-    smtpEncryption = tls
-    smtpUser       = mail.mamahoos@gmail.com
-    from           = mamahoos <mail.mamahoos@gmail.com>
-    confirm        = auto
-    # password: Gmail App Password via git credential / libsecret (do not store here)
-
 [commit]
-    gpgSign  = true
     template = ~/.gitmessage
     verbose  = true
 
@@ -28,11 +12,7 @@
     sort = -committerdate
 
 [tag]
-    gpgSign = true
-    sort    = version:refname
-
-[gpg]
-    program = /usr/bin/gpg
+    sort = version:refname
 
 [init]
     defaultBranch = main
@@ -121,3 +101,17 @@
     unpulled = log HEAD..@{u} --oneline
 
     zip      = archive --format=zip --output    # Usage: git zip <output-file> <commit-range>
+
+# Identity + signing: only this repo's own identity file is portable here.
+# ~/.gitconfig.identity is linked by install.sh on the full profile only
+# (never with --shell-only, even --with-git), so a second machine or user
+# gets every alias and setting above without inheriting a signing key it
+# does not have. git silently skips an include whose path does not exist.
+[include]
+    path = ~/.gitconfig.identity
+
+# Genuinely local, never tracked: a different name/email on one clone, or
+# commit.gpgSign = true on a server that does have the key via agent
+# forwarding. See home/.gitconfig.local.example.
+[include]
+    path = ~/.gitconfig.local

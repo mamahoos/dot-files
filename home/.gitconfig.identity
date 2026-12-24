@@ -1,0 +1,34 @@
+# ~/.gitconfig.identity
+# ------------------------------------------------------------------------------
+# owner: portable (repo)   linked by install.sh on the full profile only
+#
+# Everything that names or signs as mamahoos. home/.gitconfig includes this
+# path; git silently skips it when the file is absent, which is what happens
+# on --shell-only installs (friends, servers, sudo). Changing scripts/CI that
+# depend on this split: .github/scripts/test-install-shell-startup.sh and the
+# smoke test check that --shell-only never links this file.
+# ==============================================================================
+
+[user]
+    name       = mamahoos
+    email      = mail.mamahoos@gmail.com
+    # signing key: ~/.gnupg/gpg.conf default-key
+    signingkey = 36ECB76080BA15C0BF93CC93B083DC8105E593AE   # gitleaks:allow
+
+[commit]
+    gpgSign = true
+
+[tag]
+    gpgSign = true
+
+[gpg]
+    program = /usr/bin/gpg
+
+[sendemail]
+    smtpServer     = smtp.gmail.com
+    smtpServerPort = 587
+    smtpEncryption = tls
+    smtpUser       = mail.mamahoos@gmail.com
+    from           = mamahoos <mail.mamahoos@gmail.com>
+    confirm        = auto
+    # password: Gmail App Password via git credential / libsecret (do not store here)
