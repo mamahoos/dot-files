@@ -3,13 +3,13 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-shell-only install-shell-with-git lint shellcheck shfmt smoke idempotent startup skills-drift check pre-commit-install gitleaks
+.PHONY: help install install-standard install-minimal lint shellcheck shfmt smoke idempotent startup skills-drift check pre-commit-install gitleaks
 
 help:
 	@printf '%s\n' \
-	  'install                 ./install.sh' \
-	  'install-shell-only      ./install.sh --shell-only (no git identity)' \
-	  'install-shell-with-git  ./install.sh --shell-only --with-git' \
+	  'install                 ./install.sh (full profile: this is your machine)' \
+	  'install-standard        ./install.sh --shell-only --with-git (your servers, sudo)' \
+	  'install-minimal         ./install.sh --shell-only (friends: shell only, no git)' \
 	  'lint                    ShellCheck + shfmt' \
 	  'shellcheck              ShellCheck on install.sh, CI scripts, config/bash, config/direnv, .envrc and the shell dotfiles' \
 	  'shfmt                   shfmt -d -i 2 install.sh .github/scripts' \
@@ -24,11 +24,11 @@ help:
 install:
 	./install.sh
 
-install-shell-only:
-	./install.sh --shell-only
-
-install-shell-with-git:
+install-standard:
 	./install.sh --shell-only --with-git
+
+install-minimal:
+	./install.sh --shell-only
 
 lint: shellcheck shfmt
 
