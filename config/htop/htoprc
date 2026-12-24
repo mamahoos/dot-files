@@ -1,10 +1,11 @@
 # ======================================================================
 # ~/.config/htop/htoprc
 # ----------------------------------------------------------------------
-# Ghostty Green + restrained gold.
-# Scheme 5 (Black Night) uses terminal ANSI colors: green for the
-# interface/meters, cyan for process details, and yellow for accents.
-# htop has no per-element HEX theme; these colors come from Ghostty's palette.
+# Minimal dark server-monitoring palette via Ghostty's ANSI colors.
+# Scheme 0 (Default) keeps htop's familiar health/load color semantics:
+# green for normal activity, yellow for elevated usage, red for critical.
+# Ghostty supplies the muted green and yellow tones; no global palette
+# changes are needed. htop has no per-element HEX theme in htoprc.
 # F2 Setup rewrites this file and drops comments. Do not put the
 # equals character in comments: the reader splits every line on it.
 # Meter modes: 1 bar, 2 text, 3 graph, 4 LED.
@@ -42,7 +43,7 @@ degree_fahrenheit=0
 show_cached_memory=1
 update_process_names=0
 account_guest_in_cpu_meter=0
-color_scheme=5
+color_scheme=0
 enable_mouse=1
 delay=10
 hide_function_bar=0
