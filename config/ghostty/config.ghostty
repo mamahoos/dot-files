@@ -129,7 +129,9 @@ scrollbar = never
 resize-overlay = never
 
 unfocused-split-opacity = 0.72
-split-divider-color = 174D25
+# Dim gold, the same scale-down from #D6B85A that this dim green was from
+# #4ED66D — a muted seam between panes, not an attention-grabbing line.
+split-divider-color = 453B1D
 
 # ------------------------------------------------------------
 # Splits / Navigation
