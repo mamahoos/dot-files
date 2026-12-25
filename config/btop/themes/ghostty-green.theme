@@ -34,7 +34,7 @@ theme[proc_misc]="#5CCFCF"
 theme[cpu_box]="#4ED66D"
 
 # Memory/disks box outline color
-theme[mem_box]="#C9D66A"
+theme[mem_box]="#D6B85A"
 
 # Net up/down box outline color
 theme[net_box]="#5C8FD6"
@@ -67,9 +67,9 @@ theme[cached_start]="#5C8FD6"
 theme[cached_mid]="#70A5FF"
 theme[cached_end]="#6FFFE9"
 
-# Mem/Disk available meter (yellow)
-theme[available_start]="#C9D66A"
-theme[available_mid]="#E5F56B"
+# Mem/Disk available meter (gold, same family as the ANSI palette's yellow)
+theme[available_start]="#D6B85A"
+theme[available_mid]="#E5C76B"
 theme[available_end]="#E8FFE9"
 
 # Mem/Disk used meter (green -> gold -> red). See temp_mid above.
