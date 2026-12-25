@@ -45,14 +45,16 @@ theme[proc_box]="#5CCFCF"
 # Box divider line and small boxes line color
 theme[div_line]="#28402C"
 
-# Temperature graph colors (cyan -> yellow -> red)
+# Temperature graph colors (cyan -> gold -> red). mid was #E5F56B (a cool
+# yellow-green, off-brand); gold is fastfetch's amber (logo / warning tier
+# of its percent bars), so the warning tier reads the same way everywhere.
 theme[temp_start]="#5CCFCF"
-theme[temp_mid]="#E5F56B"
+theme[temp_mid]="#D4893A"
 theme[temp_end]="#FF6B6B"
 
-# CPU graph colors (green -> yellow -> red)
+# CPU graph colors (green -> gold -> red). See temp_mid above.
 theme[cpu_start]="#4ED66D"
-theme[cpu_mid]="#E5F56B"
+theme[cpu_mid]="#D4893A"
 theme[cpu_end]="#FF6B6B"
 
 # Mem/Disk free meter (dark green -> green -> bright green)
@@ -70,9 +72,9 @@ theme[available_start]="#C9D66A"
 theme[available_mid]="#E5F56B"
 theme[available_end]="#E8FFE9"
 
-# Mem/Disk used meter (green -> yellow -> red)
+# Mem/Disk used meter (green -> gold -> red). See temp_mid above.
 theme[used_start]="#4ED66D"
-theme[used_mid]="#E5F56B"
+theme[used_mid]="#D4893A"
 theme[used_end]="#FF6B6B"
 
 # Download graph colors (blue -> cyan)
@@ -85,7 +87,8 @@ theme[upload_start]="#A66AD6"
 theme[upload_mid]="#C17CFF"
 theme[upload_end]="#E8FFE9"
 
-# Process box color gradient for threads, mem and cpu usage
+# Process box color gradient for threads, mem and cpu usage.
+# end was #E5F56B; a hungry process reads as the same warning gold now.
 theme[process_start]="#5CCFCF"
 theme[process_mid]="#4ED66D"
-theme[process_end]="#E5F56B"
+theme[process_end]="#D4893A"
