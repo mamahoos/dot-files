@@ -31,7 +31,7 @@
   },
   "h5": {
     "prefix": "┆ ",
-    "color": "#C9D66A"
+    "color": "#D6B85A"
   },
   "h6": {
     "prefix": "┊ ",
@@ -39,7 +39,7 @@
     "bold": false
   },
   "block_quote": {
-    "color": "#C9D66A",
+    "color": "#D6B85A",
     "italic": true,
     "indent": 1,
     "indent_token": "│ "
@@ -116,7 +116,7 @@
         "bold": true
       },
       "keyword_reserved": {
-        "color": "#C9D66A"
+        "color": "#D6B85A"
       },
       "keyword_namespace": {
         "color": "#82B7A7"
@@ -140,7 +140,7 @@
         "color": "#D9A066"
       },
       "name_attribute": {
-        "color": "#C9D66A"
+        "color": "#D6B85A"
       },
       "name_class": {
         "color": "#D6BD78",
@@ -174,7 +174,7 @@
         "color": "#D9A066"
       },
       "literal_string_escape": {
-        "color": "#C9D66A"
+        "color": "#D6B85A"
       },
       "generic_deleted": {
         "color": "#D65C5C"
