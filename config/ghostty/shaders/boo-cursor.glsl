@@ -47,7 +47,7 @@ const float FADE_EXPONENT = 5.0;
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
 // Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
-// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #D6B85A. Ghostty
 // feeds the shape to shaders as iCurrentCursorStyle (int, refreshed per frame).
 // This smear is the insert-mode effect; command mode is served by
 // cursor_sweep.glsl (rim flash + expanding ping + sweep trail).

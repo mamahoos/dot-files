@@ -27,11 +27,11 @@ set bell-style               none
 # ======================================================================
 # Keep the cursor shape and OSC 12 color synchronized with the mode.
 # The shader set in config/ghostty/shaders uses these cursor styles too:
-# command mode: steady block + muted yellow-green
+# command mode: steady block + gold
 # insert mode:  blinking underline + neon green
 
 set show-mode-in-prompt on
-set vi-cmd-mode-string "\1\e[2 q\e]12;#C9D66A\a\2N "
+set vi-cmd-mode-string "\1\e[2 q\e]12;#D6B85A\a\2N "
 set vi-ins-mode-string "\1\e[3 q\e]12;#7CFF88\a\2"
 
 # ======================================================================

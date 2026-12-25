@@ -14,7 +14,7 @@ const float BLUR = 2.0; // blur size in pixels (for antialiasing)
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
 // Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
-// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #C9D66A. Ghostty
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #D6B85A. Ghostty
 // feeds both to shaders: iCurrentCursorStyle (int, refreshed per frame from
 // DECSCUSR) and iCurrentCursorColor (sRGB vec4, from OSC 12). Sweep + aura
 // belong to command mode here; insert mode is served by boo-cursor.glsl.
