@@ -52,22 +52,22 @@ highlight NormalNC     guifg=#B8E8BC guibg=#020603
 highlight CursorLine   guibg=#28402C ctermbg=22
 highlight CursorLineNr guifg=#63FF82 gui=bold ctermfg=120 cterm=bold
 highlight Visual       guifg=#E8FFE9 guibg=#145C25 ctermfg=157 ctermbg=22
-highlight Search       guifg=#020603 guibg=#C9D66A gui=bold
-highlight IncSearch    guifg=#020603 guibg=#E5F56B gui=bold
+highlight Search       guifg=#020603 guibg=#D6B85A gui=bold
+highlight IncSearch    guifg=#020603 guibg=#E5C76B gui=bold
 highlight MatchParen   guibg=#145C25 gui=bold
 highlight Comment      guifg=#28402C gui=italic ctermfg=22 cterm=italic
-highlight Constant     guifg=#E5F56B ctermfg=228
+highlight Constant     guifg=#E5C76B ctermfg=185
 highlight String       guifg=#63FF82 ctermfg=120
 highlight Character    guifg=#5CCFCF ctermfg=80
 highlight Number       guifg=#5C8FD6 ctermfg=75
-highlight Boolean      guifg=#C9D66A ctermfg=186
+highlight Boolean      guifg=#D6B85A ctermfg=179
 highlight Identifier   guifg=#B8E8BC ctermfg=157
 highlight Function     guifg=#4ED66D ctermfg=77
 highlight Statement    guifg=#5CCFCF ctermfg=80
-highlight Type         guifg=#C9D66A ctermfg=186
+highlight Type         guifg=#D6B85A ctermfg=179
 highlight Special      guifg=#6FFFE9 ctermfg=87
 highlight Error        guifg=#FF6B6B ctermfg=203
-highlight WarningMsg   guifg=#E5F56B ctermfg=228
+highlight WarningMsg   guifg=#E5C76B ctermfg=185
 highlight LineNr       guifg=#28402C ctermfg=22
 highlight SignColumn   guifg=#28402C ctermfg=22
 highlight StatusLine   guifg=#E8FFE9 guibg=#145C25 ctermfg=157 ctermbg=22
