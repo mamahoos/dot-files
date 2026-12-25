@@ -1,7 +1,8 @@
 /*
  * Ghostty GTK chrome — Ghostty Green / Neon
  *
- * Compact, softly rounded GTK tabs with a restrained green glow.
+ * Compact, softly rounded GTK tabs with a restrained glow: green on
+ * hover, gold on the tab you're actually in.
  * Scoped to Ghostty; GNOME's global theme remains untouched.
  */
 
@@ -14,6 +15,9 @@
 @define-color terminal_neon #4ED66D;
 @define-color terminal_neon_soft alpha(#4ED66D, 0.28);
 @define-color terminal_neon_glow alpha(#4ED66D, 0.16);
+@define-color terminal_gold #D6B85A;
+@define-color terminal_gold_soft alpha(#D6B85A, 0.28);
+@define-color terminal_gold_glow alpha(#D6B85A, 0.16);
 
 /* Window chrome */
 headerbar,
@@ -80,10 +84,12 @@ tabbar tabbox tab:hover:not(:selected) {
 tabbar tabbox tab:selected {
   color: @terminal_fg;
   background: @terminal_surface_active;
-  border: 1px solid @terminal_neon_soft;
+  /* Gold marks the tab you're actually in; hover (above) stays green so
+     the two states never look the same. */
+  border: 1px solid @terminal_gold_soft;
   box-shadow:
-    inset 0 0 0 1px alpha(@terminal_neon, 0.08),
-    0 0 7px @terminal_neon_glow;
+    inset 0 0 0 1px alpha(@terminal_gold, 0.08),
+    0 0 7px @terminal_gold_glow;
 }
 
 tabbar tabbox tab label {
