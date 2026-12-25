@@ -43,8 +43,9 @@ palette = 1=#D65C5C
 # Green
 palette = 2=#4ED66D
 
-# Yellow
-palette = 3=#C9D66A
+# Yellow — gold, not the cooler yellow-green used before: matches the amber
+# already used for emphasis in fastfetch, btop, glow and Vim (see those).
+palette = 3=#D6B85A
 
 # Blue
 palette = 4=#5C8FD6
@@ -67,8 +68,8 @@ palette = 9=#FF6B6B
 # Bright green
 palette = 10=#63FF82
 
-# Bright yellow
-palette = 11=#E5F56B
+# Bright yellow — bright gold, same family as palette 3
+palette = 11=#E5C76B
 
 # Bright blue
 palette = 12=#70A5FF
