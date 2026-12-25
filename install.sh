@@ -34,6 +34,7 @@ readonly GIT_SHARED_FILES=(
 
 SHELL_ONLY=0
 WITH_GIT=0
+WITH_GIT_IDENTITY=0
 
 # ==============================================================================
 # LOGGING
@@ -229,6 +230,21 @@ _link_git_shared() {
   done
 }
 
+# Personal Git identity is opt-in for shell-only installs. It contains the
+# account name/email and GPG signing key, so it must never be linked implicitly
+# onto shared servers or another person's account.
+_link_git_identity() {
+  local src="$HOME_SRC/.gitconfig.identity"
+  local dest="$TARGET_HOME/.gitconfig.identity"
+
+  if [[ ! -f "$src" ]]; then
+    _link_error "identity source missing: $src"
+    return 1
+  fi
+
+  _link_one "$src" "$dest"
+}
+
 # config/bash is linked file by file, not as one directory symlink, so
 # install.sh can also drop a generated (non-symlink) identity module next
 # to the tracked rc.d modules. Called by both config-tree linkers.
@@ -303,8 +319,12 @@ _parse_args() {
       WITH_GIT=1
       shift
       ;;
+    --with-git-identity)
+      WITH_GIT_IDENTITY=1
+      shift
+      ;;
     *)
-      _link_error "unknown option: $1 (try --shell-only and/or --with-git)"
+      _link_error "unknown option: $1 (try --shell-only, --with-git, and/or --with-git-identity)"
       return 1
       ;;
     esac
@@ -312,6 +332,11 @@ _parse_args() {
 
   if ((WITH_GIT)) && ! ((SHELL_ONLY)); then
     _link_error "--with-git requires --shell-only (full install already links git identity)"
+    return 1
+  fi
+
+  if ((WITH_GIT_IDENTITY)) && ! ((WITH_GIT)); then
+    _link_error "--with-git-identity requires --shell-only --with-git"
     return 1
   fi
 }
@@ -331,7 +356,12 @@ main() {
     _write_prompt_identity 1
     if ((WITH_GIT)); then
       _link_git_shared
-      printf 'linked standard profile (shell + git aliases, no identity) from %s\n' "$REPO_ROOT"
+      if ((WITH_GIT_IDENTITY)); then
+        _link_git_identity
+        printf 'linked standard profile (shell + git aliases + personal identity) from %s\n' "$REPO_ROOT"
+      else
+        printf 'linked standard profile (shell + git aliases, no identity) from %s\n' "$REPO_ROOT"
+      fi
     else
       printf 'linked minimal profile (shell only) from %s\n' "$REPO_ROOT"
     fi
