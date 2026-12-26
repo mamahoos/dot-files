@@ -31,7 +31,10 @@ foreground = B8E8BC
 cursor-color = 7CFF88
 cursor-text = 020603
 
-selection-background = 145C25
+# Dim gold (same tone as split-divider-color below) instead of dim green:
+# the one thing you grab/select in a plain, no-split window gets the
+# status-accent color too, not just chrome you only see with 2+ panes/tabs.
+selection-background = 453B1D
 selection-foreground = E8FFE9
 
 # Black

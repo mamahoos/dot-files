@@ -16,6 +16,7 @@
 @define-color terminal_neon_soft alpha(#4ED66D, 0.28);
 @define-color terminal_neon_glow alpha(#4ED66D, 0.16);
 @define-color terminal_gold #D6B85A;
+@define-color terminal_gold_muted #89763A;
 @define-color terminal_gold_soft alpha(#D6B85A, 0.28);
 @define-color terminal_gold_glow alpha(#D6B85A, 0.16);
 
@@ -37,10 +38,13 @@ headerbar windowcontrols button {
 }
 
 /* The window title itself, shown when there is no tab strip (one tab, no
-   splits) — the plain, everyday case. tabbar tabbox tab label below is
-   more specific and keeps governing tab text once there are 2+ tabs. */
+   splits) — the plain, everyday case. Muted, the same way terminal_muted
+   is a quieter terminal_fg: full @terminal_gold here read as too loud for
+   something sitting right at the top of every window. tabbar tabbox tab
+   label below is more specific and keeps governing tab text once there
+   are 2+ tabs. */
 headerbar label {
-  color: @terminal_gold;
+  color: @terminal_gold_muted;
 }
 
 headerbar button {
