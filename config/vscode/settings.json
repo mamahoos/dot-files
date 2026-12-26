@@ -16,7 +16,7 @@
 "workbench.colorTheme": "Dobri Next -C08- Darcula",
 "workbench.iconTheme": "vscode-modern-color-icons",
 "editor.fontFamily": "JetBrains Mono",
-"editor.inlineSuggest.enabled": false,
+"editor.inlineSuggest.enabled": true,
 
 // ======================================================================
 // Reduce UI noise
@@ -177,5 +177,11 @@
 // Glass: match Ghostty's 0.83 background opacity.
 // vscode-blur-linux handles blur; do not keep GlassIt enabled alongside it.
 "vscode-blur-linux.opacity": 97,
-"vscode-blur-linux.blur": true
+"vscode-blur-linux.blur": true,
+"github.copilot.enable": {
+    "*": true,
+    "plaintext": false,
+    "markdown": false,
+    "scminput": false
+}
 }
