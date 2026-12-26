@@ -42,7 +42,7 @@ jobs:
         run: shellcheck -S error install.sh .github/scripts/*.sh config/bash/env.sh config/bash/rc.d/*.sh home/.bashrc home/.profile .envrc config/direnv/direnvrc
 
       - name: Install shfmt
-        uses: mfinelli/setup-shfmt@v4
+        uses: mfinelli/setup-shfmt@v5
         with:
           shfmt-version: 3.8.0
 
