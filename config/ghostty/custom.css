@@ -36,6 +36,13 @@ headerbar windowcontrols button {
   color: @terminal_fg;
 }
 
+/* The window title itself, shown when there is no tab strip (one tab, no
+   splits) — the plain, everyday case. tabbar tabbox tab label below is
+   more specific and keeps governing tab text once there are 2+ tabs. */
+headerbar label {
+  color: @terminal_gold;
+}
+
 headerbar button {
   min-width: 24px;
   min-height: 24px;
