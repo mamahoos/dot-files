@@ -1,46 +1,15 @@
-// typing-fx.glsl — EXPERIMENTAL: make normal typing feel like 144fps.
-// Branch: feature/typing-smoothfx. Stacks after cursor_sweep + boo-cursor.
+// typing-fx.glsl — frame-driven typing accents for Neovim's native bar.
+// Stacks after cursor_sweep + boo-cursor. The terminal caret itself remains
+// native; this shader adds a short eased streak, glyph pop and heat halo.
 //
-// Research basis (internet):
-// - sahaj-b/cursor-shaders (MIT, 1.2k stars): its "Cursor Warp" effect is
-//   Neovide-inspired — the smooth feel comes from easing the cursor between
-//   cells instead of teleporting. Its README also notes that branching in
-//   these shaders is *uniform* (every fragment takes the same path), so
-//   early-outs cost nothing — we rely on that below.
-// - KroneCorylus/ghostty-shader-playground (513 stars): confirms the
-//   cursor-glide + trail approach is the standard way to get the effect.
-// - Neovide (the acknowledged inspiration): eased interpolation between
-//   cell positions at monitor refresh rate is what reads as "high fps".
+// The animation is evaluated every Ghostty frame from iTimeCursorChange and
+// the previous/current cursor rectangles. It is not a replacement editor
+// caret or a promise of 144 FPS: actual cadence follows Ghostty, vsync and
+// the compositor. The visible native caret keeps Neovim's normal blink.
 //
-// Geometry (source-verified, ghostty v1.3.1 font/sprite/draw/special.zig):
-// for underline style iCurrentCursor is ONLY the bar rect —
-// cursor_underline() draws width = cell width, height = cursor_thickness
-// at underline_position (near the cell bottom). The glyph lives ABOVE the
-// bar, so every character-space effect below reconstructs the cell from
-// the bar (see CELL_ASPECT / CELL_CENTER_OFFSET). The first version of
-// this shader drew on the bar row instead and was effectively invisible:
-// the pop's luma gate found no glyph pixels there, and the streak/halo
-// drowned in cursor_sweep's existing green aura.
-//
-// What it adds, insert mode only:
-//   1. typing "heat" — iTimeCursorChange resets whenever the cursor rect
-//      moves, i.e. on every echoed keystroke, so its recency is a keystroke
-//      proxy. Heat = 1 just after a keystroke, decays over HEAT_WINDOW.
-//   2. a gliding streak from the previous cell to the current one along
-//      the TEXT row (easeOutCubic over GLIDE_TIME, re-evaluated every
-//      frame — forward-only hops per keystroke chain into one continuous
-//      glide: frame-rate-smooth motion). The energy-head dot is disabled
-//      (FX_HEAD_ALPHA = 0): the user read it as a '*' mark on the glyph.
-//   3. a heat-scaled halo around the cell being typed — the shader visibly
-//      intensifies while you type and settles when you stop.
-//   4. a quick flash across the last POP_CELLS printed glyphs on each
-//      keystroke (the newest eases up into place, the older ones just
-//      blink), decaying over POP_TIME — millisecond-scale, forward moves
-//      only, so backspace/arrows stay silent.
-// Everything is gated on the native Insert bar blink, so no effect floats
-// over the blink gap.
-
-// --- CONFIGURATION ---
+// Insert geometry: Neovim's vertical bar spans the line height. We infer the
+// character-cell advance from JetBrains Mono's line-height/advance ratio.
+//// --- CONFIGURATION ---
 const float HEAT_WINDOW      = 0.18; // s, how long typing heat lingers (~3 fast keystrokes)
 const float GLIDE_TIME       = 0.12; // s, energy head slide per leg (per-frame => 144fps smooth)
 // Reconstruct the text cell from Neovim's native vertical bar. The bar spans
