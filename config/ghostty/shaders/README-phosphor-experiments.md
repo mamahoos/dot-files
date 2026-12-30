@@ -1,0 +1,21 @@
+# Ghostty phosphor shader experiments
+
+These are visual-only experiments. The native Ghostty cursor remains enabled (cursor-opacity = 1); shaders must not replace or hide it.
+
+## Version A — Phosphor Afterglow
+
+- Previous cursor cell leaves a short decaying green phosphor image.
+- A soft trace connects previous and current cursor positions.
+- No synthetic cursor, no interpolated cursor, no custom blink emulation.
+- The effect is event-driven by Ghostty's cursor-change timestamp and fades over ~420 ms.
+
+### Test
+1. Check out this branch and reload Ghostty config, or restart Ghostty.
+2. Move around in a shell and in Neovim Normal mode.
+3. Type continuously in Insert mode; check whether the previous-cell image is visible without obscuring text.
+4. For shader failures inspect Ghostty logs.
+5. To disable immediately, comment out custom-shader or set it to an empty value, then reload/restart.
+
+## Known design constraint
+
+Ghostty exposes the current and previous cursor plus the last cursor-change time, not an arbitrary persistent framebuffer history. This shader therefore renders a mathematically decaying afterimage from the last transition; it is not a multi-frame phosphor memory buffer.
