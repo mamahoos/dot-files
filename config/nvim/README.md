@@ -44,10 +44,11 @@ Mason installs language servers configured in `lua/plugins/lsp.lua`. Formatters 
 | --- | --- |
 | `Ctrl+P` | Quick Open — find files |
 | `Ctrl+Shift+P` (if terminal sends it) / `Space p` | Command Palette |
-| `Ctrl+Shift+F` | Search across files |
-| `Ctrl+Shift+O` | Document symbols |
+| `Ctrl+Shift+F` (if terminal sends it) / `Space fg` | Search across files |
+| `Space fs` | Document symbols (terminal-safe; do not use Ctrl+Shift+O because Ghostty owns it) |
 | `Ctrl+B` | Toggle file explorer |
-| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous editor buffer |
+| `[b` / `]b` | Previous / next editor buffer (terminal-safe) |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous editor buffer (when terminal forwards them) |
 | `Ctrl+W` | Close current editor buffer |
 | `Ctrl+S` | Save |
 | `Ctrl+Space` | Trigger completion |
@@ -56,9 +57,12 @@ Mason installs language servers configured in `lua/plugins/lsp.lua`. Formatters 
 | `F12` | Go to definition |
 | `Shift+F12` | Find references |
 | `Ctrl+.` / `Space ca` | Code action |
-| `Ctrl+\\` | Toggle integrated terminal |
+| `Ctrl+\\` / `Space tt` | Toggle integrated terminal |
+| `Space th` / `Space tv` | Horizontal / vertical terminal |
 | `Alt+Left` / `Alt+Right` | Navigate location history |
 | `Alt+Up` / `Alt+Down` | Move line |
+
+Ghostty owns `Ctrl+Shift+O` (split right) and `Ctrl+Shift+E` (split down), so Neovim deliberately does not bind either key.
 
 The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, like an editor tab in VS Code. This avoids mixing window layouts with file navigation.
 
@@ -69,6 +73,7 @@ The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, l
 | `Space ff` | Find files |
 | `Space p` | Command palette (terminal-safe fallback) |
 | `Space fg` | Live grep |
+| `Space fs` | Document symbols |
 | `Space fb` | Open buffers |
 | `Space fr` | Recent files |
 | `Space e` | Toggle file explorer |
@@ -76,11 +81,13 @@ The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, l
 | `Space ca` | Code action |
 | `Space cf` | Format file / selection |
 | `Space cF` | Toggle format on save |
-| `Space th` / `Space tv` | Horizontal / vertical terminal |
+| `Space tt` / `Space th` / `Space tv` | Integrated terminal |
 | `gd`, `gr`, `gi`, `K` | Definition, references, implementation, hover |
 | `[d` / `]d` | Previous / next diagnostic |
 
-`Ctrl+W` is intentionally reassigned from Vim window-prefix navigation to closing the current buffer. Use `Space wv` / `Space ws` for splits. Leader-key groups are discoverable through which-key after a short delay. Git hunk actions are under `Space g` (preview, stage, reset, blame).
+The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, like an editor tab in VS Code. This avoids mixing window layouts with window navigation.
+
+`Ctrl+W` is intentionally reassigned from Vim window-prefix navigation to closing the current buffer. Use `Space wv` / `Space ws` for Neovim splits. Ghostty split management remains separate. Leader-key groups are discoverable through which-key after a short delay. Git hunk actions are under `Space g` (preview, stage, reset, blame).
 
 ## Language support
 
