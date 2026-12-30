@@ -19,3 +19,19 @@ These are visual-only experiments. The native Ghostty cursor remains enabled (cu
 ## Known design constraint
 
 Ghostty exposes the current and previous cursor plus the last cursor-change time, not an arbitrary persistent framebuffer history. This shader therefore renders a mathematically decaying afterimage from the last transition; it is not a multi-frame phosphor memory buffer.
+
+
+## Diagnostic — verify that Ghostty loads any custom shader
+
+Before evaluating the cursor effects, temporarily replace the active custom-shader line in config.ghostty with:
+
+```ini
+custom-shader = shaders/shader-smoke-test.glsl
+custom-shader-animation = false
+```
+
+Fully quit Ghostty and start it again. The entire terminal should have a clearly visible magenta tint. This diagnostic intentionally does not use cursor uniforms, so it isolates shader loading/compilation from cursor-coordinate logic.
+
+- If the magenta tint appears, the custom shader pipeline works. Restore the branch's original phosphor shader line and restart Ghostty.
+- If there is no tint, the problem is earlier than the phosphor effect: check the effective config path, shader file path, OpenGL version (custom shaders on Linux require OpenGL 4.2), and Ghostty logs.
+- Do not commit the diagnostic line as the permanent configuration.
