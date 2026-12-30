@@ -20,7 +20,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float age = max(iTime - iTimeCursorChange, 0.0);
     if (age >= PULSE_SECONDS || iFocus == 0) return;
 
-    vec2 p = vec2(fragCoord.x, iResolution.y - fragCoord.y);
+    // OpenGL custom shaders use +Y = up, matching Ghostty cursor uniforms.
+    vec2 p = fragCoord.xy;
     vec2 center = iCurrentCursor.xy + iCurrentCursor.zw * 0.5;
     float d = max(sdBox(p - center, iCurrentCursor.zw * 0.5), 0.0);
 
