@@ -22,7 +22,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // OpenGL custom shaders use +Y = up, matching Ghostty cursor uniforms.
     vec2 p = fragCoord.xy;
-    vec2 center = iCurrentCursor.xy + iCurrentCursor.zw * 0.5;
+    vec2 center = vec2(iCurrentCursor.x + iCurrentCursor.z * 0.5, iCurrentCursor.y - iCurrentCursor.w * 0.5);
     float d = max(sdBox(p - center, iCurrentCursor.zw * 0.5), 0.0);
 
     float life = 1.0 - clamp(age / PULSE_SECONDS, 0.0, 1.0);
