@@ -98,12 +98,14 @@ background-blur = 30
 # ------------------------------------------------------------
 # Cursor
 # ------------------------------------------------------------
-# Community shaders expect Ghostty's native cursor rect (usually block).
-# cursor-opacity 0 + a homegrown shader put the bar on the wrong row.
+# Experimental smooth-caret shader owns cursor rendering. Native cursor must
+# be transparent so it does not appear at the destination ahead of the glide.
+# The shader redraws block/bar cursors and emulates the blink cycle itself.
+# IMPORTANT: if the shader fails to compile, the cursor will be invisible.
 
 cursor-style = block
 cursor-style-blink = true
-cursor-opacity = 1
+cursor-opacity = 0
 adjust-cursor-height = -28%
 adjust-cursor-thickness = -20%
 
@@ -185,12 +187,9 @@ shell-integration-features = ssh-env,ssh-terminfo,title,no-cursor,sudo
 # intensity can stutter on Linux compositors (the opposite of smooth).
 window-vsync = true
 
-# Mode-aware shaders follow Neovim's native guicursor:
-# Normal = block (cursor_sweep aura/trail); Insert = blinking vertical bar
-# (boo-cursor smear + typing-fx). Insert blink is sampled from the rendered
-# bar because iCursorVisible only reports DECSET 25, not the blink phase.
-# typing-fx adds a per-frame eased glide, streak, fresh-glyph pop and heat halo.
-custom-shader = shaders/cursor_sweep.glsl
-custom-shader = shaders/boo-cursor.glsl
-custom-shader = shaders/typing-fx.glsl
-custom-shader-animation = always
+# Smooth caret experiment. This shader must run alone for now because the
+# existing trail shaders repaint the native destination cursor and would
+# defeat the interpolation. They remain in the repo for the next integration
+# pass, but are intentionally disabled in this experiment.
+custom-shader = shaders/smooth-caret.glsl
+custom-shader-animation = true
