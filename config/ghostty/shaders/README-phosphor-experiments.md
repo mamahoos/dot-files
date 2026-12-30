@@ -26,3 +26,20 @@ Ghostty exposes the current and previous cursor plus the last cursor-change time
 - A compact hot core and a wider halo fade independently.
 - Useful for judging the visual response to rapid typing without a movement trail.
 - Duration: ~480 ms; no persistent framebuffer history is required.
+
+## Version C — Phosphor Hybrid (recommended starting point)
+
+- Combines the previous-cell afterimage, the connecting trace, and an expanding ring around the current cursor.
+- The previous-cell glow and current pulse have separate envelopes, so they do not have to fade at the same rate.
+- This is the closest match to the selected phosphor / vivid / both preference.
+- Duration: ~420–460 ms.
+
+## Comparison
+
+| Branch | Active shader | What it isolates |
+| --- | --- | --- |
+| experiment/ghostty-phosphor-afterglow | phosphor-afterglow.glsl | Previous position + fading trace |
+| experiment/ghostty-phosphor-pulse | phosphor-pulse.glsl | Current-position pulse only |
+| experiment/ghostty-phosphor-hybrid | phosphor-hybrid.glsl | Both effects together |
+
+The branches are intentionally stacked: B is based on A, and C is based on B. Each branch's config selects exactly one shader. Compare by checking out each branch and reloading Ghostty; do not enable multiple versions at once.
