@@ -16,7 +16,7 @@ for i=1,5 do map("n","<leader>"..i,"<cmd>BufferLineGoToBuffer "..i.."<cr>",{desc
 map("n","<C-b>","<cmd>NvimTreeToggle<cr>",{desc="Toggle file explorer"})
 map("n","<leader>e","<cmd>NvimTreeToggle<cr>",{desc="Toggle file explorer"})
 map("n","<C-p>",function() require("telescope.builtin").find_files() end,{desc="Quick open files"})
--- Ctrl+Shift shortcuts are often intercepted by the terminal. Use leader mappings.
+-- Ctrl+Shift+O belongs to Ghostty (split right); symbols use <leader>fs instead.
 map("n","<leader>p",function() require("telescope.builtin").commands() end,{desc="Command palette"})
 map("n","<leader>fs",function() require("telescope.builtin").lsp_document_symbols() end,{desc="Go to symbol"})
 map("n","<leader>ff",function() require("telescope.builtin").find_files() end,{desc="Find files"})
@@ -44,8 +44,6 @@ map("n","[d",vim.diagnostic.goto_prev,{desc="Previous diagnostic"})
 map("n","]d",vim.diagnostic.goto_next,{desc="Next diagnostic"})
 map("n","<leader>dd",vim.diagnostic.open_float,{desc="Line diagnostics"})
 
-map("n","<leader>th","<cmd>ToggleTerm direction=horizontal<cr>",{desc="Terminal horizontal"})
-map("n","<leader>tv","<cmd>ToggleTerm direction=vertical<cr>",{desc="Terminal vertical"})
 map("n","<leader>wv","<cmd>vsplit<cr>",{desc="Split editor vertically"})
 map("n","<leader>ws","<cmd>split<cr>",{desc="Split editor horizontally"})
 map("n","<A-Left>","<C-o>",{desc="Navigate back"})
