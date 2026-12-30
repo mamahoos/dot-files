@@ -12,6 +12,10 @@ o.ignorecase=true; o.smartcase=true; o.undofile=true
 o.splitright=true; o.splitbelow=true; o.splitkeep="screen"
 o.updatetime=250; o.timeoutlen=500; o.completeopt={"menu","menuone","noselect"}
 o.mouse="a"; o.clipboard="unnamedplus"; o.showmode=false; o.laststatus=3
+-- Ghostty shaders key off DECSCUSR (same as ~/.inputrc): block in Normal,
+-- blinking underline in Insert. Default Neovim insert is a vertical bar,
+-- which never hits boo/typing-fx (CURSORSTYLE_UNDERLINE).
+o.guicursor="n-v-c-sm:block,i-ci:hor20-blinkwait700-blinkon400-blinkoff250,ve:ver25,r-cr-o:hor20"
 o.showtabline=2; o.confirm=true; o.pumheight=12; o.cmdheight=1
 o.shortmess:append("c")
 o.fillchars={eob=" ",fold=" ",foldopen="▾",foldclose="▸"}
@@ -28,6 +32,20 @@ require("lazy").setup("plugins",{
   performance={rtp={disabled_plugins={"2html_plugin","getscript","getscriptPlugin","gzip","logipat","netrw","netrwPlugin","rrhelper","spellfile_plugin","tar","tarPlugin","tohtml","tutor","zip","zipPlugin"}}},
 })
 require("config.keymaps")
+
+local function ghostty_caret(decscusr, hex)
+  io.write(string.format("\27[%dq\27]12;%s\7", decscusr, hex))
+  io.flush()
+end
+vim.api.nvim_create_autocmd("InsertEnter", {
+  callback = function() ghostty_caret(3, "#7CFF88") end,
+})
+vim.api.nvim_create_autocmd({ "InsertLeave", "VimEnter" }, {
+  callback = function() ghostty_caret(2, "#D6B85A") end,
+})
+vim.api.nvim_create_autocmd("VimLeave", {
+  callback = function() ghostty_caret(3, "#7CFF88") end,
+})
 
 vim.api.nvim_create_autocmd("TextYankPost",{
   group=vim.api.nvim_create_augroup("mamahoos-yank-highlight",{clear=true}),
