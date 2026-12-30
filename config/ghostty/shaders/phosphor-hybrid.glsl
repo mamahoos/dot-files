@@ -54,7 +54,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // Previous-cell phosphor memory and the short trace between cursor cells.
     float afterLife = 1.0 - clamp(age / AFTERIMAGE_SECONDS, 0.0, 1.0);
-    float afterFade = afterLife * afterLife * float(historyValid);
+    float afterFade = afterLife * afterLife * (historyValid ? 1.0 : 0.0);
     float dPrev = sdBox(p - prevCenter, iPreviousCursor.zw * 0.5);
     float prevHalo = exp(-max(dPrev, 0.0) / HALO_RADIUS) * afterFade;
     float prevCore = exp(-abs(dPrev) / 2.2) * afterFade;
