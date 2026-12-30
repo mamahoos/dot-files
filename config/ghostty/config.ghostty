@@ -189,5 +189,5 @@ window-vsync = true
 
 # Phosphor Afterglow experiment. Native cursor stays visible; the shader
 # adds a short-lived previous-cell afterimage and a subtle connecting trace.
-custom-shader = shaders/phosphor-pulse.glsl
+custom-shader = shaders/phosphor-hybrid.glsl
 custom-shader-animation = true
