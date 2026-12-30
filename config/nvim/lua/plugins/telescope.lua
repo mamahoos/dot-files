@@ -12,7 +12,7 @@ return {
         prompt_prefix="  ",selection_caret="› ",sorting_strategy="ascending",
         layout_strategy="horizontal",
         layout_config={horizontal={prompt_position="top",preview_width=0.55},width=0.86,height=0.82,preview_cutoff=100},
-        border=true,path_display={"truncate"},
+        border=true,winblend=8,path_display={"truncate"},
         file_ignore_patterns={"%.git/","node_modules/",".venv/","__pycache__/"},
         mappings={i={["<C-j>"]="move_selection_next",["<C-k>"]="move_selection_previous",["<C-q>"]="send_to_qflist+open"}},
       },

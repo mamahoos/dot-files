@@ -16,7 +16,7 @@ o.mouse="a"; o.clipboard="unnamedplus"; o.showmode=false; o.laststatus=3
 -- blinking underline in Insert. Default Neovim insert is a vertical bar,
 -- which never hits boo/typing-fx (CURSORSTYLE_UNDERLINE).
 o.guicursor="n-v-c-sm:block,i-ci:hor20-blinkwait700-blinkon400-blinkoff250,ve:ver25,r-cr-o:hor20"
-o.showtabline=2; o.confirm=true; o.pumheight=12; o.cmdheight=1
+o.showtabline=2; o.confirm=true; o.pumheight=12; o.cmdheight=1; o.winblend=8; o.pumblend=10
 o.shortmess:append("c")
 o.fillchars={eob=" ",fold=" ",foldopen="▾",foldclose="▸"}
 

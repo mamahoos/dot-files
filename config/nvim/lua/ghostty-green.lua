@@ -10,7 +10,9 @@ local c={
   green="#4C9A5D",green_bright="#5FBF72",amber="#D79A3B",gold="#E8B64A",
   aqua="#74B6A6",blue="#84AEC0",lavender="#B79BD1",red="#E2706E",
   border="#272C27",selection="#1C2620",
+  caret_cmd="#D6B85A",caret_ins="#7CFF88",
 }
+M.colors=c
 function M.setup()
   vim.cmd("hi clear")
   if vim.fn.exists("syntax_on")==1 then vim.cmd("syntax reset") end
@@ -18,7 +20,8 @@ function M.setup()
   local hl=vim.api.nvim_set_hl
   local function set(n,s) hl(0,n,s) end
   set("Normal",{fg=c.fg,bg="NONE"}); set("NormalNC",{fg=c.fg,bg="NONE"})
-  set("NormalFloat",{fg=c.fg,bg=c.bg_soft}); set("FloatBorder",{fg=c.border,bg=c.bg_soft})
+  set("EndOfBuffer",{fg=c.bg}); set("FoldColumn",{fg=c.muted,bg="NONE"})
+  set("NormalFloat",{fg=c.fg,bg=c.bg_soft}); set("FloatBorder",{fg=c.gold,bg=c.bg_soft})
   set("Cursor",{fg=c.bg,bg=c.gold}); set("CursorLine",{bg=c.bg_soft})
   set("CursorLineNr",{fg=c.gold,bold=true}); set("LineNr",{fg=c.muted})
   set("SignColumn",{fg=c.muted,bg="NONE"}); set("Visual",{bg=c.selection})
@@ -27,9 +30,10 @@ function M.setup()
   set("Pmenu",{fg=c.fg,bg=c.bg_soft}); set("PmenuSel",{fg=c.bg,bg=c.gold})
   set("PmenuSbar",{bg=c.bg_highlight}); set("PmenuThumb",{bg=c.amber})
   set("WinSeparator",{fg=c.border}); set("VertSplit",{fg=c.border})
-  set("StatusLine",{fg=c.fg,bg=c.bg_soft}); set("StatusLineNC",{fg=c.muted,bg=c.bg})
-  set("TabLine",{fg=c.muted,bg=c.bg_soft}); set("TabLineSel",{fg=c.fg,bg=c.bg,bold=true})
-  set("TabLineFill",{bg=c.bg_soft}); set("Directory",{fg=c.amber}); set("Title",{fg=c.gold,bold=true})
+  set("StatusLine",{fg=c.fg,bg="NONE"}); set("StatusLineNC",{fg=c.muted,bg="NONE"})
+  set("TabLine",{fg=c.muted,bg="NONE"}); set("TabLineSel",{fg=c.gold,bg="NONE",bold=true})
+  set("TabLineFill",{bg="NONE"}); set("Directory",{fg=c.amber}); set("Title",{fg=c.gold,bold=true})
+  set("WinBar",{fg=c.muted,bg="NONE"}); set("WinBarNC",{fg=c.muted,bg="NONE"})
   set("Comment",{fg=c.muted,italic=true}); set("Constant",{fg=c.aqua})
   set("String",{fg=c.green}); set("Character",{fg=c.green}); set("Number",{fg=c.lavender})
   set("Boolean",{fg=c.aqua}); set("Identifier",{fg=c.fg}); set("Function",{fg=c.amber})
@@ -45,16 +49,19 @@ function M.setup()
   set("@number",{link="Number"}); set("@variable",{fg=c.fg}); set("@property",{fg=c.aqua})
   set("@constant",{fg=c.lavender}); set("@markup.heading",{fg=c.gold,bold=true})
   set("@markup.link",{fg=c.blue,underline=true})
-  set("BufferLineFill",{bg=c.bg_soft}); set("BufferLineBackground",{fg=c.muted,bg=c.bg_soft})
-  set("BufferLineBufferSelected",{fg=c.fg,bg=c.bg,bold=true})
-  set("BufferLineIndicatorSelected",{fg=c.gold,bg=c.bg})
-  set("BufferLineModified",{fg=c.amber,bg=c.bg_soft})
-  set("BufferLineModifiedSelected",{fg=c.gold,bg=c.bg})
-  set("BufferLineSeparator",{fg=c.bg_soft,bg=c.bg_soft})
-  set("BufferLineSeparatorSelected",{fg=c.bg,bg=c.bg})
-  set("NvimTreeNormal",{fg=c.fg,bg=c.bg_soft}); set("NvimTreeRootFolder",{fg=c.amber,bold=true})
-  set("TelescopeNormal",{fg=c.fg,bg=c.bg_soft}); set("TelescopeBorder",{fg=c.border,bg=c.bg_soft})
+  set("BufferLineFill",{bg="NONE"}); set("BufferLineBackground",{fg=c.muted,bg="NONE"})
+  set("BufferLineBufferSelected",{fg=c.fg,bg="NONE",bold=true})
+  set("BufferLineIndicatorSelected",{fg=c.gold,bg="NONE"})
+  set("BufferLineModified",{fg=c.amber,bg="NONE"})
+  set("BufferLineModifiedSelected",{fg=c.gold,bg="NONE"})
+  set("BufferLineSeparator",{fg=c.border,bg="NONE"})
+  set("BufferLineSeparatorSelected",{fg=c.gold,bg="NONE"})
+  set("NvimTreeNormal",{fg=c.fg,bg="NONE"}); set("NvimTreeWinSeparator",{fg=c.border,bg="NONE"})
+  set("NvimTreeRootFolder",{fg=c.amber,bold=true}); set("NvimTreeFolderName",{fg=c.fg})
+  set("TelescopeNormal",{fg=c.fg,bg=c.bg_soft}); set("TelescopeBorder",{fg=c.gold,bg=c.bg_soft})
   set("TelescopePromptNormal",{fg=c.fg,bg=c.bg_highlight}); set("TelescopeSelection",{fg=c.fg,bg=c.selection})
+  set("TelescopePromptBorder",{fg=c.gold,bg=c.bg_highlight}); set("TelescopePromptTitle",{fg=c.bg,bg=c.gold,bold=true})
   set("WhichKey",{fg=c.gold,bold=true}); set("WhichKeyGroup",{fg=c.amber})
+  set("WhichKeyNormal",{fg=c.fg,bg=c.bg_soft})
 end
 return M
