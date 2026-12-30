@@ -29,8 +29,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float age = max(iTime - iTimeCursorChange, 0.0);
     if (age >= AFTERIMAGE_SECONDS || iFocus == 0) return;
 
-    vec2 prevCenter = iPreviousCursor.xy + iPreviousCursor.zw * 0.5;
-    vec2 currCenter = iCurrentCursor.xy + iCurrentCursor.zw * 0.5;
+    vec2 prevCenter = vec2(iPreviousCursor.x + iPreviousCursor.z * 0.5, iPreviousCursor.y - iPreviousCursor.w * 0.5);
+    vec2 currCenter = vec2(iCurrentCursor.x + iCurrentCursor.z * 0.5, iCurrentCursor.y - iCurrentCursor.w * 0.5);
     float travel = distance(prevCenter, currCenter);
     if (travel < 1.0) return;
 
