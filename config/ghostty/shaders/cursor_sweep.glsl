@@ -150,7 +150,6 @@ vec2 normalize(vec2 value, float isPosition) {
 // that tracks DECSET 25 rather than the blink phase, so inspect the incoming
 // frame. The bar is narrow and spans the cell height: sample along Y.
 float insertBarLit(vec2 centerCC, vec4 cur) {
-float insertBarLit(vec2 centerCC, vec4 cur) {
     float hits = 0.0;
     for (int i = -2; i <= 2; i++) {
         vec2 p = centerCC + vec2(0.0, float(i) * 0.15 * cur.w);
