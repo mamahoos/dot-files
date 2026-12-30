@@ -1,0 +1,51 @@
+{
+  "Kubernetes deployment": {
+    "prefix": "kdeploy",
+    "body": [
+      "apiVersion: apps/v1",
+      "kind: Deployment",
+      "metadata:",
+      "  name: ${1:app}",
+      "  labels:",
+      "    app: ${1:app}",
+      "spec:",
+      "  replicas: ${2:2}",
+      "  selector:",
+      "    matchLabels:",
+      "      app: ${1:app}",
+      "  template:",
+      "    metadata:",
+      "      labels:",
+      "        app: ${1:app}",
+      "    spec:",
+      "      containers:",
+      "        - name: ${1:app}",
+      "          image: ${3:nginx:stable}",
+      "          ports:",
+      "            - name: http",
+      "              containerPort: ${4:8080}",
+      "          resources:",
+      "            requests:",
+      "              cpu: 100m",
+      "              memory: 128Mi",
+      "            limits:",
+      "              cpu: 500m",
+      "              memory: 512Mi"
+    ],
+    "description": "Kubernetes Deployment manifest"
+  },
+  "Docker Compose service": {
+    "prefix": "compose",
+    "body": [
+      "services:",
+      "  ${1:app}:",
+      "    image: ${2:nginx:stable}",
+      "    restart: unless-stopped",
+      "    ports:",
+      "      - \"${3:8080}:80\"",
+      "    environment:",
+      "      TZ: ${4:Asia/Tehran}"
+    ],
+    "description": "Docker Compose service"
+  }
+}

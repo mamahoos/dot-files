@@ -1,0 +1,17 @@
+{
+  "Docker multi-stage": {
+    "prefix": "multistage",
+    "body": [
+      "FROM ${1:golang:1.24} AS builder",
+      "WORKDIR /src",
+      "COPY . .",
+      "RUN ${2:go build -o /out/app ./...}",
+      "",
+      "FROM ${3:gcr.io/distroless/static-debian12} AS runtime",
+      "COPY --from=builder /out/app /app",
+      "USER nonroot:nonroot",
+      "ENTRYPOINT [\"/app\"]"
+    ],
+    "description": "Multi-stage Dockerfile"
+  }
+}

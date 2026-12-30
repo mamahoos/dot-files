@@ -1,28 +1,17 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
-    branch = "main",
-    lazy = false,
-    build = ":TSUpdate",
-    opts = {
-      ensure_installed = {
-        "bash",
-        "lua",
-        "python",
-        "yaml",
-        "json",
-        "markdown",
-        "markdown_inline",
-        "toml",
-        "vim",
-        "vimdoc",
-      },
-      auto_install = true,
-      highlight = { enable = true },
-      indent = { enable = true },
+    -- The main branch is an incompatible rewrite requiring Neovim 0.12.
+    -- Keep the compatible master branch for the stable Neovim baseline.
+    branch="master",
+    lazy=false,
+    build=":TSUpdate",
+    opts={
+      ensure_installed={"bash","dockerfile","go","gomod","gosum","hcl","helm","json","lua","markdown","markdown_inline","python","query","terraform","toml","vim","vimdoc","yaml"},
+      auto_install=true,
+      highlight={enable=true},
+      indent={enable=true},
     },
-    config = function(_, opts)
-      require("nvim-treesitter.config").setup(opts)
-    end,
+    config=function(_,opts) require("nvim-treesitter.configs").setup(opts) end,
   },
 }

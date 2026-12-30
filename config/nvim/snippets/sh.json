@@ -1,0 +1,23 @@
+{
+  "Bash strict script": {
+    "prefix": "strict",
+    "body": [
+      "#!/usr/bin/env bash",
+      "set -Eeuo pipefail",
+      "",
+      "main() {",
+      "  ${1:# implementation}",
+      "}",
+      "",
+      "main \"$@\""
+    ],
+    "description": "Bash script with strict mode"
+  },
+  "Bash error trap": {
+    "prefix": "errtrap",
+    "body": [
+      "trap 'rc=$?; printf \"Error at %s:%s (exit %s)\\\\n\" \"${BASH_SOURCE[0]}\" \"$LINENO\" \"$rc\" >&2; exit \"$rc\"' ERR"
+    ],
+    "description": "Report failing command and line"
+  }
+}

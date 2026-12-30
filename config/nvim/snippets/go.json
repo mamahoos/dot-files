@@ -1,0 +1,24 @@
+{
+  "Go main": {
+    "prefix": "main",
+    "body": [
+      "package main",
+      "",
+      "import \"fmt\"",
+      "",
+      "func main() {",
+      "    fmt.Println(\"${1:hello}\")",
+      "}"
+    ],
+    "description": "Go main package"
+  },
+  "Go error check": {
+    "prefix": "iferr",
+    "body": [
+      "if err != nil {",
+      "    return ${1:err}",
+      "}"
+    ],
+    "description": "Go error handling"
+  }
+}

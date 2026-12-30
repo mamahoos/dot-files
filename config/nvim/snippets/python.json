@@ -1,0 +1,36 @@
+{
+  "Python main": {
+    "prefix": "main",
+    "body": [
+      "def main() -> None:",
+      "    ${1:pass}",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "    main()"
+    ],
+    "description": "Typed Python entry point"
+  },
+  "Python logger": {
+    "prefix": "logger",
+    "body": [
+      "import logging",
+      "",
+      "logger = logging.getLogger(__name__)",
+      "logging.basicConfig(level=logging.INFO)"
+    ],
+    "description": "Module-level Python logger"
+  },
+  "Python pytest": {
+    "prefix": "test",
+    "body": [
+      "def test_${1:behavior}():",
+      "    # Arrange",
+      "    ${2:result} = ${3:call}",
+      "",
+      "    # Assert",
+      "    assert ${2:result} == ${4:expected}"
+    ],
+    "description": "Arrange / Act / Assert test"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "Terraform resource": {
+    "prefix": "resource",
+    "body": [
+      "resource \"${1:aws_instance}\" \"${2:example}\" {",
+      "  ${3:# arguments}",
+      "}"
+    ],
+    "description": "Terraform resource block"
+  },
+  "Terraform variable": {
+    "prefix": "variable",
+    "body": [
+      "variable \"${1:name}\" {",
+      "  description = \"${2:Description}\"",
+      "  type        = ${3:string}",
+      "  default     = ${4:null}",
+      "}"
+    ],
+    "description": "Typed Terraform variable"
+  }
+}

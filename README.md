@@ -106,3 +106,7 @@ Everything else under `skills/` and `rules/` is mine.
 ## License
 
 [MIT](LICENSE). Synced Cursor skills keep their own upstream licenses (table above).
+
+## Neovim
+
+A VS Code-inspired Neovim setup with buffer tabs, Quick Open, command palette, file explorer, LSP, completion, VS Code-compatible snippets, formatting and an integrated terminal. See [config/nvim/README.md](config/nvim/README.md) for shortcuts, requirements and language tooling; upstream inspirations and license notices are documented in [config/nvim/UPSTREAMS.md](config/nvim/UPSTREAMS.md).
