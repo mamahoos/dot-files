@@ -13,10 +13,13 @@ const float TRAIL_LENGTH = 0.5;
 const float BLUR = 2.0; // blur size in pixels (for antialiasing)
 
 // --- MODE AWARENESS (local fork addition; not upstream) ---------------------
-// Neovim's native guicursor is block in Normal and a vertical bar in Insert.
-// Ghostty exposes that DECSCUSR state as iCurrentCursorStyle.
+// Readline vi modes from ~/.inputrc: insert = DECSCUSR 3 (blinking underline)
+// + OSC 12 #7CFF88, command = DECSCUSR 2 (block) + OSC 12 #D6B85A. Ghostty
+// feeds both to shaders: iCurrentCursorStyle (int, refreshed per frame from
+// DECSCUSR) and iCurrentCursorColor (sRGB vec4, from OSC 12). Sweep + aura
+// belong to command mode here; insert mode is served by boo-cursor.glsl.
 bool modeIsInsert() {
-    return iCurrentCursorStyle == CURSORSTYLE_BAR;
+    return iCurrentCursorStyle == CURSORSTYLE_UNDERLINE;
 }
 
 // --- MODE AURA CONFIGURATION (restrained: depth over shine) ---
@@ -146,18 +149,25 @@ vec2 normalize(vec2 value, float isPosition) {
 }
 
 // --- INSERT BLINK OBSERVATION (local fork addition) ------------------------
-// The Insert bar blinks natively. Ghostty exposes cursor visibility, but
-// that tracks DECSET 25 rather than the blink phase, so inspect the incoming
-// frame. The bar is narrow and spans the cell height: sample along Y.
+// The insert underline blinks natively (DECSCUSR 3): on its off frames
+// Ghostty draws no cursor glyph at all, and no uniform reports the blink
+// phase (iCursorVisible only tracks DECSET 25; iTimeCursorChange only moves
+// when the rect/color changes, not on blink re-appear). So read the phase
+// straight from the incoming frame: the underline spans the full cell width
+// in the OSC 12 insert color, so a green-dominant row across the bar means
+// it is lit this frame. Background, foreground and the command-mode color
+// all fall below the cut, and text underneath almost never matches at four
+// of five sample points. centerCC/cur are the normalized (vu-space) cursor
+// center and rect from mainImage.
 float insertBarLit(vec2 centerCC, vec4 cur) {
     float hits = 0.0;
     for (int i = -2; i <= 2; i++) {
-        vec2 p = centerCC + vec2(0.0, float(i) * 0.15 * cur.w);
+        vec2 p = centerCC + vec2(float(i) * 0.15 * cur.z, 0.0);
         vec2 frag = (p * iResolution.y + iResolution.xy) * 0.5;
         vec3 s = texture(iChannel0, frag / iResolution.xy).rgb;
         if (s.g - max(s.r, s.b) > 0.15) hits += 1.0;
     }
-    return step(3.5, hits);
+    return step(3.5, hits); // 4 of 5 samples on the bar
 }
 
 float antialising(float distance) {

@@ -185,11 +185,8 @@ shell-integration-features = ssh-env,ssh-terminfo,title,no-cursor,sudo
 # intensity can stutter on Linux compositors (the opposite of smooth).
 window-vsync = true
 
-# Mode-aware shaders follow Neovim's native guicursor:
-# Normal = block (cursor_sweep aura/trail); Insert = blinking vertical bar
-# (boo-cursor smear + typing-fx). Insert blink is sampled from the rendered
-# bar because iCursorVisible only reports DECSET 25, not the blink phase.
-# typing-fx adds a per-frame eased glide, streak, fresh-glyph pop and heat halo.
+# Mode-aware shaders: Sweep (sahaj-b) in command (block); Boo + typing-fx
+# in insert (blinking underline, CSI 3 q from ~/.inputrc). No warp/ripple.
 custom-shader = shaders/cursor_sweep.glsl
 custom-shader = shaders/boo-cursor.glsl
 custom-shader = shaders/typing-fx.glsl
