@@ -17,7 +17,7 @@ function M.setup()
   vim.g.colors_name="ghostty-green"
   local hl=vim.api.nvim_set_hl
   local function set(n,s) hl(0,n,s) end
-  set("Normal",{fg=c.fg,bg=c.bg}); set("NormalNC",{fg=c.fg,bg=c.bg})
+  set("Normal",{fg=c.fg,bg="NONE"}); set("NormalNC",{fg=c.fg,bg="NONE"})
   set("NormalFloat",{fg=c.fg,bg=c.bg_soft}); set("FloatBorder",{fg=c.border,bg=c.bg_soft})
   set("Cursor",{fg=c.bg,bg=c.gold}); set("CursorLine",{bg=c.bg_soft})
   set("CursorLineNr",{fg=c.gold,bold=true}); set("LineNr",{fg=c.muted})
