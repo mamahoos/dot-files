@@ -185,15 +185,11 @@ shell-integration-features = ssh-env,ssh-terminfo,title,no-cursor,sudo
 # intensity can stutter on Linux compositors (the opposite of smooth).
 window-vsync = true
 
-# Mode-aware shaders: Sweep (sahaj-b) + rim/ping aura run in Readline
-# vi command mode (block cursor); Boo (hced) smear runs in insert mode
-# (blinking underline). Both key off DECSCUSR/OSC 12 emitted by ~/.inputrc
-# mode strings; the shaders also read the underline back from the frame to
-# sync the insert glow/smear with the native blink (no uniform carries it).
-# EXPERIMENT (feature/typing-smoothfx): typing-fx adds typing heat — an
-# eased forward glide + streak + intensified halo driven by iTimeCursorChange
-# recency — so normal typing feels frame-rate smooth (Neovide-style warp,
-# per sahaj-b/cursor-shaders research).
+# Mode-aware shaders follow Neovim's native guicursor:
+# Normal = block (cursor_sweep aura/trail); Insert = blinking vertical bar
+# (boo-cursor smear + typing-fx). Insert blink is sampled from the rendered
+# bar because iCursorVisible only reports DECSET 25, not the blink phase.
+# typing-fx adds a per-frame eased glide, streak, fresh-glyph pop and heat halo.
 custom-shader = shaders/cursor_sweep.glsl
 custom-shader = shaders/boo-cursor.glsl
 custom-shader = shaders/typing-fx.glsl
