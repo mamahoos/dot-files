@@ -221,11 +221,27 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
     vec2 centerCP = previousCursor.xy - (previousCursor.zw * offsetFactor);
     vec2 halfSizeCP = previousCursor.zw * 0.5;
 
+    // Underline thickness is a few pixels, so a row jump looks "infinite" in
+    // cursor-heights and Enter/PS1 was skipped. Measure in cell widths instead.
+    float cellW = max(currentCursor.z, 1e-4);
+    float cellH = cellW * 2.20;
+    vec2 rawMove = centerCC - centerCP;
+    bool isEnter = rawMove.x < -cellW
+                && abs(rawMove.y) > 0.40 * cellH
+                && abs(rawMove.y) < 2.60 * cellH;
+    if (isEnter) {
+        // Same unique smear, on the *new* row, from ~prompt start to the caret
+        // (startup PS1 energy). No diagonal across the old command.
+        float span = min(28.0 * cellW, max(cellW, abs(rawMove.x) * 0.35));
+        centerCP = vec2(centerCC.x - span, centerCC.y);
+        halfSizeCP = halfSizeCC;
+    }
+
     float sdfCurrentCursor = getSdfRectangle(vu, centerCC, halfSizeCC);
     
     float lineLength = distance(centerCC, centerCP);
-    float minDist = currentCursor.w * THRESHOLD_MIN_DISTANCE;
-    float maxDist = currentCursor.w * MAX_VALID_MOVE_DISTANCE;
+    float minDist = cellW * THRESHOLD_MIN_DISTANCE;
+    float maxDist = cellW * MAX_VALID_MOVE_DISTANCE;
     
     vec4 newColor = vec4(fragColor);
     float baseProgress = iTime - iTimeCursorChange;
