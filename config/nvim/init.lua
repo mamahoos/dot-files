@@ -16,16 +16,6 @@ o.showtabline=2; o.confirm=true; o.pumheight=12; o.cmdheight=1
 o.shortmess:append("c")
 o.fillchars={eob=" ",fold=" ",foldopen="▾",foldclose="▸"}
 
--- Match Ghostty's shader mode detection:
--- block cursor in Normal mode; blinking underline in Insert mode.
--- boo-cursor.glsl and typing-fx.glsl animate the underline on each keystroke.
-o.guicursor = {
-  "n-v-c:block-Cursor/lCursor",
-  "ve:ver35-Cursor",
-  "r-cr-o:hor20-Cursor",
-  "i-ci:hor20-Cursor",
-  "a:blinkwait700-blinkoff400-blinkon250",
-}
 
 local lazypath=vim.fn.stdpath("data").."/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
