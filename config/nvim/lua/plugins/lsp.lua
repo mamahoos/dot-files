@@ -31,6 +31,8 @@ return {
       })
     end,
   },
-  {"williamboman/mason.nvim",cmd={"Mason","MasonInstall","MasonUpdate"},opts={}},
+  -- mason-lspconfig 1.x uses the Mason 1.x package/registry API.
+  -- Keep both plugins on compatible major versions until migrating together.
+  {"williamboman/mason.nvim",version="1.11.0",cmd={"Mason","MasonInstall","MasonUpdate"},opts={}},
   {"williamboman/mason-lspconfig.nvim",version="1.32.0",lazy=true},
 }
