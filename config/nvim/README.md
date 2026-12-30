@@ -71,7 +71,7 @@ The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, l
 | `Space fg` | Live grep |
 | `Space fb` | Open buffers |
 | `Space fr` | Recent files |
-| `Space e` | Focus explorer |
+| `Space e` | Toggle file explorer |
 | `Space bd` | Close buffer |
 | `Space ca` | Code action |
 | `Space cf` | Format file / selection |
@@ -80,7 +80,7 @@ The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, l
 | `gd`, `gr`, `gi`, `K` | Definition, references, implementation, hover |
 | `[d` / `]d` | Previous / next diagnostic |
 
-Leader-key groups are discoverable through which-key after a short delay.
+`Ctrl+W` is intentionally reassigned from Vim window-prefix navigation to closing the current buffer. Use `Space wv` / `Space ws` for splits. Leader-key groups are discoverable through which-key after a short delay. Git hunk actions are under `Space g` (preview, stage, reset, blame).
 
 ## Language support
 

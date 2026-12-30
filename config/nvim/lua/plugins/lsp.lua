@@ -21,10 +21,6 @@ return {
       require("mason-lspconfig").setup({ensure_installed=servers,automatic_installation=true})
       require("mason-lspconfig").setup_handlers({
         function(server)
-          if not lspconfig[server] then
-            vim.notify("No nvim-lspconfig entry for "..server,vim.log.levels.WARN)
-            return
-          end
           local opts=vim.tbl_deep_extend("force",{capabilities=capabilities},configs[server] or {})
           lspconfig[server].setup(opts)
         end,
