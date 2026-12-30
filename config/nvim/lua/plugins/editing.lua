@@ -8,8 +8,9 @@ return {
       delay=800,preset="modern",
       win={border="rounded",padding={1,2}},
       icons={mappings=false,keys={}},
+      -- Keep all which-key group declarations here; keymaps.lua only defines mappings.
       spec={
-        {"<leader>c",group="Code"},{"<leader>d",group="Debug / diagnostics"},
+        {"<leader>b",group="Buffers"},{"<leader>c",group="Code"},
         {"<leader>f",group="Find"},{"<leader>g",group="Git"},
         {"<leader>t",group="Terminal"},{"<leader>w",group="Windows"},
         {"<leader>x",group="Diagnostics"},
