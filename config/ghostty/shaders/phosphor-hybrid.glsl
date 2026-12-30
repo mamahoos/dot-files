@@ -26,7 +26,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     if (iFocus == 0) return;
 
-    vec2 p = vec2(fragCoord.x, iResolution.y - fragCoord.y);
+    // OpenGL custom shaders use +Y = up, matching Ghostty cursor uniforms.
+    vec2 p = fragCoord.xy;
     vec2 prevCenter = iPreviousCursor.xy + iPreviousCursor.zw * 0.5;
     vec2 currCenter = iCurrentCursor.xy + iCurrentCursor.zw * 0.5;
     float travel = distance(prevCenter, currCenter);
