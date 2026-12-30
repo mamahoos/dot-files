@@ -26,3 +26,19 @@ Ghostty exposes the current and previous cursor plus the last cursor-change time
 - A compact hot core and a wider halo fade independently.
 - Useful for judging the visual response to rapid typing without a movement trail.
 - Duration: ~480 ms; no persistent framebuffer history is required.
+
+
+## Diagnostic — verify that Ghostty loads any custom shader
+
+Before evaluating the cursor effects, temporarily replace the active custom-shader line in config.ghostty with:
+
+```ini
+custom-shader = shaders/shader-smoke-test.glsl
+custom-shader-animation = false
+```
+
+Fully quit Ghostty and start it again. The entire terminal should have a clearly visible magenta tint. This diagnostic intentionally does not use cursor uniforms, so it isolates shader loading/compilation from cursor-coordinate logic.
+
+- If the magenta tint appears, the custom shader pipeline works. Restore the branch's original phosphor shader line and restart Ghostty.
+- If there is no tint, the problem is earlier than the phosphor effect: check the effective config path, shader file path, OpenGL version (custom shaders on Linux require OpenGL 4.2), and Ghostty logs.
+- Do not commit the diagnostic line as the permanent configuration.
