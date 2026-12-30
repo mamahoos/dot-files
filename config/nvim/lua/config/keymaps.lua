@@ -5,17 +5,20 @@ map("n","<C-w>","<cmd>bdelete<cr>",{desc="Close editor tab"})
 map("n","<leader>bd","<cmd>bdelete<cr>",{desc="Close buffer"})
 map("n","<leader>ba","<cmd>%bdelete|edit#|bdelete#<cr>",{desc="Close other buffers"})
 map("n","<leader>bn","<cmd>enew<cr>",{desc="New file"})
+-- Terminals may consume Ctrl+Tab and Ctrl+Shift+Tab before Neovim sees them.
+-- ]b / [b are reliable terminal-safe alternatives for buffer navigation.
 map("n","<C-Tab>","<cmd>BufferLineCycleNext<cr>",{desc="Next editor tab"})
 map("n","<C-S-Tab>","<cmd>BufferLineCyclePrev<cr>",{desc="Previous editor tab"})
+map("n","]b","<cmd>BufferLineCycleNext<cr>",{desc="Next editor tab"})
+map("n","[b","<cmd>BufferLineCyclePrev<cr>",{desc="Previous editor tab"})
 for i=1,5 do map("n","<leader>"..i,"<cmd>BufferLineGoToBuffer "..i.."<cr>",{desc="Editor tab "..i}) end
 
 map("n","<C-b>","<cmd>NvimTreeToggle<cr>",{desc="Toggle file explorer"})
 map("n","<leader>e","<cmd>NvimTreeToggle<cr>",{desc="Toggle file explorer"})
 map("n","<C-p>",function() require("telescope.builtin").find_files() end,{desc="Quick open files"})
-map("n","<C-S-p>",function() require("telescope.builtin").commands() end,{desc="Command palette"})
+-- Ctrl+Shift shortcuts are often intercepted by the terminal. Use leader mappings.
 map("n","<leader>p",function() require("telescope.builtin").commands() end,{desc="Command palette"})
-map("n","<C-S-f>",function() require("telescope.builtin").live_grep() end,{desc="Search in files"})
-map("n","<C-S-o>",function() require("telescope.builtin").lsp_document_symbols() end,{desc="Go to symbol"})
+map("n","<leader>fs",function() require("telescope.builtin").lsp_document_symbols() end,{desc="Go to symbol"})
 map("n","<leader>ff",function() require("telescope.builtin").find_files() end,{desc="Find files"})
 map("n","<leader>fg",function() require("telescope.builtin").live_grep() end,{desc="Live grep"})
 map("n","<leader>fb",function() require("telescope.builtin").buffers() end,{desc="Find buffers"})
@@ -54,11 +57,3 @@ map("i","<A-Down>","<Esc><cmd>move .+1<cr>==gi",{desc="Move line down"})
 map("n","<leader>/","gcc",{desc="Toggle comment",remap=true})
 map("v","<leader>/","gc",{desc="Toggle comment",remap=true})
 map("n","<Esc>","<cmd>nohlsearch<cr>",{desc="Clear search highlight"})
-
-local ok,wk=pcall(require,"which-key")
-if ok then wk.add({
-  {"<leader>b",group="Buffers"},{"<leader>c",group="Code"},
-  {"<leader>f",group="Find"},{"<leader>g",group="Git"},
-  {"<leader>t",group="Terminal"},{"<leader>w",group="Windows"},
-  {"<leader>x",group="Diagnostics"},
-}) end
