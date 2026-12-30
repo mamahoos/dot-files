@@ -28,8 +28,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // OpenGL custom shaders use +Y = up, matching Ghostty cursor uniforms.
     vec2 p = fragCoord.xy;
-    vec2 prevCenter = iPreviousCursor.xy + iPreviousCursor.zw * 0.5;
-    vec2 currCenter = iCurrentCursor.xy + iCurrentCursor.zw * 0.5;
+    vec2 prevCenter = vec2(iPreviousCursor.x + iPreviousCursor.z * 0.5, iPreviousCursor.y - iPreviousCursor.w * 0.5);
+    vec2 currCenter = vec2(iCurrentCursor.x + iCurrentCursor.z * 0.5, iCurrentCursor.y - iCurrentCursor.w * 0.5);
     float travel = distance(prevCenter, currCenter);
     float age = max(iTime - iTimeCursorChange, 0.0);
 
