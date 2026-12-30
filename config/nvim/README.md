@@ -64,7 +64,7 @@ Mason installs language servers configured in `lua/plugins/lsp.lua`. Formatters 
 
 Ghostty owns `Ctrl+Shift+O` (split right) and `Ctrl+Shift+E` (split down), so Neovim deliberately does not bind either key.
 
-The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, like an editor tab in VS Code. This avoids mixing window layouts with file navigation.
+The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, like an editor tab in VS Code. This avoids mixing file navigation with Neovim window layouts.
 
 ## Vim-native shortcuts
 
@@ -84,8 +84,6 @@ The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, l
 | `Space tt` / `Space th` / `Space tv` | Integrated terminal |
 | `gd`, `gr`, `gi`, `K` | Definition, references, implementation, hover |
 | `[d` / `]d` | Previous / next diagnostic |
-
-The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, like an editor tab in VS Code. This avoids mixing window layouts with window navigation.
 
 `Ctrl+W` is intentionally reassigned from Vim window-prefix navigation to closing the current buffer. Use `Space wv` / `Space ws` for Neovim splits. Ghostty split management remains separate. Leader-key groups are discoverable through which-key after a short delay. Git hunk actions are under `Space g` (preview, stage, reset, blame).
 
