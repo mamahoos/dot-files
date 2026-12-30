@@ -63,7 +63,11 @@ const float CORE_PAD_PX        = 1.6;  // px, hot-core thickness
 const float FX_HEAD_ALPHA      = 0.0;  // disabled — user wants no head dot at all (was 0.45)
 const float HEAD_RADIUS_PX     = 1.4;  // px, energy-head radius (unused while alpha is 0)
 const float FX_BLUR            = 1.5;  // px, antialiasing width
-const float MAX_JUMP_CELLS     = 2.5;  // skip streak beyond this (prompt redraws etc.)
+const float MAX_JUMP_CELLS     = 2.5;  // skip smear beyond this (prompt redraws etc.)
+// sahaj-b / Neovide: long hops skip the trail, but still ease the *glyphs*
+// into view. Used when a whole line is pasted/echoed on the same row.
+const float LINE_PRINT_TIME    = 0.16; // s, left-to-right reveal of a dumped line
+const float LINE_PRINT_ALPHA   = 0.22; // glyph-only, quieter than per-key POP_FLASH
 // Fresh-character pop: typing prints AT the cursor then advances, so the new
 // glyph sits exactly at iPreviousCursor's cell. The last POP_CELLS printed
 // characters flash together on each keystroke (newest one also rises into
@@ -155,7 +159,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // --- 2) glide + streak along the text row: previous cell -> current cell
     vec2 delta = cellCC - cellCP;
     float jump = length(delta);
-    if (jump > unit && jump < MAX_JUMP_CELLS * cellW) {
+    bool sameRow = abs(delta.y) < 0.45 * cellH;
+    bool forward = delta.x > unit * 0.5;
+    bool shortHop = jump > unit && jump < MAX_JUMP_CELLS * cellW;
+    if (shortHop) {
         float g = clamp(since / GLIDE_TIME, 0.0, 1.0);
         float eased = 1.0 - pow(1.0 - g, 3.0); // easeOutCubic (fast out, settle)
         // Legs chain forward: each keystroke starts the next leg where the
@@ -197,7 +204,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         // cursor cell) also rises into place; the older ones just blink, at
         // lower alpha. Whole band decays over POP_TIME (milliseconds).
         // Forward (rightward) moves only — backspace/arrows stay silent.
-        if (delta.x > unit * 0.5) {
+        if (forward) {
             float pg = clamp(since / POP_TIME, 0.0, 1.0);
             float popE = 1.0 - pow(1.0 - pg, 3.0);           // easeOutCubic 0 -> 1
             float decay = pow(1.0 - pg, 1.5);                // sharp millisecond blink
@@ -230,6 +237,25 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                                clamp(maskBand * bandFlash, 0.0, 1.0));
             }
         }
+    }
+
+    // Long same-row paste/echo: no smear (that is what wrecked vim), only a
+    // glyph-masked easeOutCubic wipe — same "text appearing" language as pop.
+    if (forward && sameRow && jump >= MAX_JUMP_CELLS * cellW) {
+        float g = clamp(since / LINE_PRINT_TIME, 0.0, 1.0);
+        float eased = 1.0 - pow(1.0 - g, 3.0);
+        float decay = pow(1.0 - g, 1.35);
+        float luma = dot(fragColor.rgb, vec3(0.299, 0.587, 0.114));
+        float glyph = smoothstep(0.02, 0.15, luma);
+        float along = clamp((vu.x - cellCP.x) / max(delta.x, 1e-4), 0.0, 1.0);
+        float inSpan = step(cellCP.x - 0.5 * cellW, vu.x)
+                     * step(vu.x, cellCC.x + 0.5 * cellW)
+                     * (1.0 - smoothstep(0.5 * cellH, 0.5 * cellH + unit * CELL_FEATHER_PX,
+                                         abs(vu.y - cellCP.y)));
+        float head = smoothstep(eased - 0.14, eased, along)
+                   * (1.0 - smoothstep(eased, eased + 0.10, along));
+        float flash = head * decay * LINE_PRINT_ALPHA * glyph * inSpan;
+        newColor = mix(newColor, vec4(hotHead, 1.0), clamp(flash, 0.0, 1.0));
     }
 
     fragColor = newColor;
