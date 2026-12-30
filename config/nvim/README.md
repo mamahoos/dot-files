@@ -43,7 +43,7 @@ Mason installs language servers configured in `lua/plugins/lsp.lua`. Formatters 
 | Shortcut | Action |
 | --- | --- |
 | `Ctrl+P` | Quick Open — find files |
-| `Ctrl+Shift+P` | Command Palette |
+| `Ctrl+Shift+P` (if terminal sends it) / `Space p` | Command Palette |
 | `Ctrl+Shift+F` | Search across files |
 | `Ctrl+Shift+O` | Document symbols |
 | `Ctrl+B` | Toggle file explorer |
@@ -55,7 +55,7 @@ Mason installs language servers configured in `lua/plugins/lsp.lua`. Formatters 
 | `F2` | Rename symbol |
 | `F12` | Go to definition |
 | `Shift+F12` | Find references |
-| `Ctrl+.` | Code action |
+| `Ctrl+.` / `Space ca` | Code action |
 | `Ctrl+\\` | Toggle integrated terminal |
 | `Alt+Left` / `Alt+Right` | Navigate location history |
 | `Alt+Up` / `Alt+Down` | Move line |
@@ -67,11 +67,13 @@ The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, l
 | Shortcut | Action |
 | --- | --- |
 | `Space ff` | Find files |
+| `Space p` | Command palette (terminal-safe fallback) |
 | `Space fg` | Live grep |
 | `Space fb` | Open buffers |
 | `Space fr` | Recent files |
 | `Space e` | Focus explorer |
 | `Space bd` | Close buffer |
+| `Space ca` | Code action |
 | `Space cf` | Format file / selection |
 | `Space cF` | Toggle format on save |
 | `Space th` / `Space tv` | Horizontal / vertical terminal |

@@ -32,14 +32,3 @@ vim.api.nvim_create_autocmd("TextYankPost",{
   group=vim.api.nvim_create_augroup("mamahoos-yank-highlight",{clear=true}),
   callback=function() vim.highlight.on_yank({timeout=140}) end,
 })
-vim.api.nvim_create_autocmd("BufWritePre",{
-  group=vim.api.nvim_create_augroup("mamahoos-trim-whitespace",{clear=true}),
-  callback=function(args)
-    local ft=vim.bo[args.buf].filetype
-    if ft~="" and ft~="markdown" and ft~="diff" then
-      local view=vim.fn.winsaveview()
-      vim.cmd([[keeppatterns %s/\s\+$//e]])
-      vim.fn.winrestview(view)
-    end
-  end,
-})
