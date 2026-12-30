@@ -21,7 +21,8 @@ float segmentDistance(vec2 p, vec2 a, vec2 b) {
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-    vec2 p = vec2(fragCoord.x, iResolution.y - fragCoord.y);
+    // OpenGL custom shaders use +Y = up, matching Ghostty cursor uniforms.
+    vec2 p = fragCoord.xy;
     vec4 base = texture(iChannel0, fragCoord.xy / iResolution.xy);
     fragColor = base;
 
