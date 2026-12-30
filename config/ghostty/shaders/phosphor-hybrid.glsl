@@ -20,22 +20,41 @@ float segmentDistance(vec2 p, vec2 a, vec2 b) {
     return length(p - (a + t * ab));
 }
 
+// Ghostty cursor uniforms use the upper-left corner (+Y) and pixel size.
+// OpenGL fragCoord is bottom-left-origin, so convert the cursor rectangle
+// into the same coordinate space exactly once.
+vec2 cursorCenter(vec4 cursor) {
+    return cursor.xy + cursor.zw * vec2(0.5, -0.5);
+}
+
+bool cursorInsideOutput(vec4 cursor) {
+    return cursor.z > 0.0 && cursor.w > 0.0
+        && cursor.x >= 0.0 && cursor.x <= iResolution.x
+        && cursor.y <= iResolution.y && cursor.y >= 0.0
+        && cursor.y - cursor.w >= 0.0
+        && cursor.x + cursor.z <= iResolution.x;
+}
+
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec4 base = texture(iChannel0, fragCoord.xy / iResolution.xy);
     fragColor = base;
 
     if (iFocus == 0) return;
 
-    // OpenGL custom shaders use +Y = up, matching Ghostty cursor uniforms.
     vec2 p = fragCoord.xy;
-    vec2 prevCenter = vec2(iPreviousCursor.x + iPreviousCursor.z * 0.5, iPreviousCursor.y - iPreviousCursor.w * 0.5);
-    vec2 currCenter = vec2(iCurrentCursor.x + iCurrentCursor.z * 0.5, iCurrentCursor.y - iCurrentCursor.w * 0.5);
-    float travel = distance(prevCenter, currCenter);
+    vec2 currCenter = cursorCenter(iCurrentCursor);
     float age = max(iTime - iTimeCursorChange, 0.0);
+
+    // Cursor history can outlive a surface/renderer transition. Never draw
+    // an afterimage from uninitialized or out-of-viewport cursor coordinates.
+    bool historyValid = iFrame > 1 && cursorInsideOutput(iPreviousCursor)
+                     && cursorInsideOutput(iCurrentCursor);
+    vec2 prevCenter = historyValid ? cursorCenter(iPreviousCursor) : currCenter;
+    float travel = historyValid ? distance(prevCenter, currCenter) : 0.0;
 
     // Previous-cell phosphor memory and the short trace between cursor cells.
     float afterLife = 1.0 - clamp(age / AFTERIMAGE_SECONDS, 0.0, 1.0);
-    float afterFade = afterLife * afterLife;
+    float afterFade = afterLife * afterLife * float(historyValid);
     float dPrev = sdBox(p - prevCenter, iPreviousCursor.zw * 0.5);
     float prevHalo = exp(-max(dPrev, 0.0) / HALO_RADIUS) * afterFade;
     float prevCore = exp(-abs(dPrev) / 2.2) * afterFade;
