@@ -19,3 +19,10 @@ These are visual-only experiments. The native Ghostty cursor remains enabled (cu
 ## Known design constraint
 
 Ghostty exposes the current and previous cursor plus the last cursor-change time, not an arbitrary persistent framebuffer history. This shader therefore renders a mathematically decaying afterimage from the last transition; it is not a multi-frame phosphor memory buffer.
+
+## Version B — Phosphor Pulse
+
+- Emits a bright, expanding ring around the current cursor after every cursor-change event.
+- A compact hot core and a wider halo fade independently.
+- Useful for judging the visual response to rapid typing without a movement trail.
+- Duration: ~480 ms; no persistent framebuffer history is required.
