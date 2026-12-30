@@ -37,23 +37,15 @@
 //      keystroke (the newest eases up into place, the older ones just
 //      blink), decaying over POP_TIME — millisecond-scale, forward moves
 //      only, so backspace/arrows stay silent.
-// Everything is gated on the native underline blink (insertBarLit, same
-// detector as the other two shaders) so no effect ever floats over the
-// blink gap.
+// Everything is gated on the native Insert bar blink, so no effect floats
+// over the blink gap.
 
 // --- CONFIGURATION ---
 const float HEAT_WINDOW      = 0.18; // s, how long typing heat lingers (~3 fast keystrokes)
 const float GLIDE_TIME       = 0.12; // s, energy head slide per leg (per-frame => 144fps smooth)
-// Cell reconstruction from the underline bar (see header):
-//   cell width  = bar width (exact — cursor_underline spans the cell)
-//   cell height = cell width * CELL_ASPECT (JetBrains Mono: 1.32em line /
-//                 0.6em advance = 2.20 — retune if the font/line-height changes)
-//   cell center = bar center + CELL_CENTER_OFFSET * cell height (upward;
-//                 the underline rides ~0.12em below the baseline while the
-//                 cell center sits at half the ~1.32em cell height, so for
-//                 JetBrains Mono the offset works out to ~0.38)
-const float CELL_ASPECT        = 2.20;
-const float CELL_CENTER_OFFSET = 0.38;
+// Reconstruct the text cell from Neovim's native vertical bar. The bar spans
+// the line height; infer the cell advance from JetBrains Mono's 2.20 ratio.
+const float CELL_ASPECT = 2.20;
 const float FX_GLOW_ALPHA      = 0.04; // peak cell-halo alpha (x heat) — dim, not a lamp
 const float FX_GLOW_RADIUS     = 5.0;  // px, cell-halo falloff
 const float FX_STREAK_ALPHA    = 0.22; // peak soft streak alpha (x heat)
@@ -95,19 +87,17 @@ float getSdfRectangle(in vec2 p, in vec2 center, in vec2 halfSize) {
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
 }
 
-// --- INSERT BLINK OBSERVATION (same detector as the other two shaders) -----
-// iChannel0 here is boo-cursor's output: it tints the lit bar (keeps it
-// green) and paints nothing on blink-off frames, so greenness still reads
-// the native blink phase correctly.
+// --- INSERT BLINK OBSERVATION ----------------------------------------------
+// iChannel0 is boo-cursor's output. Sample vertically along the native bar.
 float insertBarLit(vec2 centerCC, vec4 cur) {
     float hits = 0.0;
     for (int i = -2; i <= 2; i++) {
-        vec2 p = centerCC + vec2(float(i) * 0.15 * cur.z, 0.0);
+        vec2 p = centerCC + vec2(0.0, float(i) * 0.15 * cur.w);
         vec2 frag = (p * iResolution.y + iResolution.xy) * 0.5;
         vec3 s = texture(iChannel0, frag / iResolution.xy).rgb;
         if (s.g - max(s.r, s.b) > 0.15) hits += 1.0;
     }
-    return step(3.5, hits); // 4 of 5 samples on the bar
+    return step(3.5, hits);
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
@@ -117,7 +107,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // Insert (vi typing) context only; command mode is untouched.
     if (iCursorVisible == 0) return;
-    if (iCurrentCursorStyle != CURSORSTYLE_UNDERLINE) return;
+    if (iCurrentCursorStyle != CURSORSTYLE_BAR) return;
 
     vec2 vu = normalize(fragCoord, 1.);
     vec4 cur = vec4(normalize(iCurrentCursor.xy, 1.), normalize(iCurrentCursor.zw, 0.));
@@ -125,7 +115,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 centerCC = cur.xy - (cur.zw * vec2(-0.5, 0.5));
     vec2 centerCP = prev.xy - (prev.zw * vec2(-0.5, 0.5));
 
-    // No effect may outshine the blink gap.
+    // No effect may outshine the native bar's blink gap.
     if (insertBarLit(centerCC, cur) < 0.5) return;
 
     // Typing heat: recency of the last cursor move (= last echoed keystroke).
@@ -140,11 +130,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec3 softHalo = mix(fxColor, vec3(1.0), HALO_WHITE_MIX);
     vec4 newColor = vec4(fragColor);
 
-    // Reconstruct the cell from the bar (see header / configuration).
-    float cellW = cur.z;
-    float cellH = cellW * CELL_ASPECT;
-    vec2 cellCC = centerCC + vec2(0.0, cellH * CELL_CENTER_OFFSET);
-    vec2 cellCP = centerCP + vec2(0.0, cellH * CELL_CENTER_OFFSET);
+    // The native bar sits at the cell's left edge and spans its full height.
+    float cellH = cur.w;
+    float cellW = cellH / CELL_ASPECT;
+    vec2 cellOffset = vec2((cellW - cur.z) * 0.5, 0.0);
+    vec2 cellCC = centerCC + cellOffset;
+    vec2 cellCP = centerCP + cellOffset;
 
     // --- 1) heat halo: pale energy around the cell being typed
     float sdfCell = getSdfRectangle(vu, cellCC, vec2(cellW, cellH) * 0.5);
