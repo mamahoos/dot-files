@@ -105,7 +105,7 @@ background-blur = 30
 
 cursor-style = block
 cursor-style-blink = true
-cursor-opacity = 0
+cursor-opacity = 1
 adjust-cursor-height = -28%
 adjust-cursor-thickness = -20%
 
@@ -187,9 +187,7 @@ shell-integration-features = ssh-env,ssh-terminfo,title,no-cursor,sudo
 # intensity can stutter on Linux compositors (the opposite of smooth).
 window-vsync = true
 
-# Smooth caret experiment. This shader must run alone for now because the
-# existing trail shaders repaint the native destination cursor and would
-# defeat the interpolation. They remain in the repo for the next integration
-# pass, but are intentionally disabled in this experiment.
-custom-shader = shaders/smooth-caret.glsl
+# Phosphor Afterglow experiment. Native cursor stays visible; the shader
+# adds a short-lived previous-cell afterimage and a subtle connecting trace.
+custom-shader = shaders/phosphor-afterglow.glsl
 custom-shader-animation = true
