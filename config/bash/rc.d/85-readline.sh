@@ -5,3 +5,6 @@
 if [ -f "$HOME/.inputrc" ]; then
     bind -f "$HOME/.inputrc"
 fi
+# Ghostty sends kich1 (\e[2~). Force it on the vi-command map after bind -f;
+# a new shell otherwise keeps command-mode Insert as a no-op.
+bind -m vi-command '"\e[2~": vi-insertion-mode'

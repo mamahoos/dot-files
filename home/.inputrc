@@ -61,6 +61,8 @@ set keymap vi-command
 "\e[1~": beginning-of-line
 "\e[4~": end-of-line
 "\e[3~": delete-char
+# Physical Insert key (CSI 2 ~): leave vi command and start inserting.
+"\e[2~": vi-insertion-mode
 
 # Keep the command-mode cursor in control after Escape.
 "\e": vi-movement-mode
