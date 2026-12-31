@@ -58,7 +58,7 @@ const float FX_GLOW_ALPHA      = 0.04; // peak cell-halo alpha (x heat) — dim,
 const float FX_GLOW_RADIUS     = 5.0;  // px, cell-halo falloff
 const float FX_STREAK_ALPHA    = 0.22; // peak soft streak alpha (x heat)
 const float STREAK_PAD_PX      = 2.5;  // px, soft streak thickness/rounding pad
-const float FX_CORE_ALPHA      = 0.35; // peak hot-core streak alpha (x heat)
+const float FX_CORE_ALPHA      = 0.16; // streak body only — not a lamp on the caret
 const float CORE_PAD_PX        = 1.6;  // px, hot-core thickness
 const float FX_HEAD_ALPHA      = 0.0;  // disabled — user wants no head dot at all (was 0.45)
 const float HEAD_RADIUS_PX     = 1.4;  // px, energy-head radius (unused while alpha is 0)
@@ -82,7 +82,7 @@ const float CELL_FEATHER_PX    = 3.0;  // px, soft edge of the pop masks (hides 
 // aura), so the moving parts are mixed toward white to actually read:
 // without a hot core the whole effect is invisible on top of the trail.
 const float HEAD_WHITE_MIX     = 0.45; // white mix for the energy head
-const float CORE_WHITE_MIX     = 0.40; // white mix for the hot streak core
+const float CORE_WHITE_MIX     = 0.12; // keep green, not a white spark on the bar
 const float HALO_WHITE_MIX     = 0.25; // white mix for the heat halo
 
 // --- HELPERS (same conventions as cursor_sweep.glsl / boo-cursor.glsl) ---
@@ -191,7 +191,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         // Hot core (white-mixed) — this is what actually reads as motion.
         float sdfCore = getSdfRectangle(vu, mid, fullHalf + vec2(CORE_PAD_PX * unit));
         float aaCore = 1.0 - smoothstep(0.0, unit * FX_BLUR, sdfCore);
-        float coreA = FX_CORE_ALPHA * heat * pow(along, 1.5) * aaCore;
+        // Peak before the caret so the bar itself is not a white seed for bloom.
+        float alongCore = pow(along, 1.5) * (1.0 - smoothstep(0.70, 0.97, along));
+        float coreA = FX_CORE_ALPHA * heat * alongCore * aaCore;
         newColor = mix(newColor, vec4(hotCore, 1.0), clamp(coreA, 0.0, 1.0));
 
         // --- 3) energy head: disabled (FX_HEAD_ALPHA = 0), kept for tuning

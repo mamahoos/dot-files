@@ -39,6 +39,14 @@ float lum(vec3 c) {
     return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
+// Insert bar is neon green, command rim is amber. Blooming those pixels is
+// what reads as a spark sitting on the caret and spraying outward.
+float caretSeed(vec3 c) {
+    float greenBar = c.g - max(c.r, c.b);
+    float gold = min(c.r, c.g) - c.b;
+    return max(smoothstep(0.08, 0.20, greenBar), smoothstep(0.10, 0.24, gold));
+}
+
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 uv = fragCoord / iResolution.xy;
     vec4 color = texture(iChannel0, uv);
@@ -49,10 +57,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec4 n = texture(iChannel0, uv + samples[i].xy * px);
         float l = lum(n.rgb);
         if (l > THRESH) {
-            acc += (l - THRESH) * samples[i].z * n.rgb;
+            acc += (l - THRESH) * samples[i].z * n.rgb * (1.0 - caretSeed(n.rgb));
         }
     }
 
-    color.rgb += acc * STRENGTH;
+    color.rgb += acc * STRENGTH * (1.0 - caretSeed(color.rgb));
     fragColor = color;
 }
