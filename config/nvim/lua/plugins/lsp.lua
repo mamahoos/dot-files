@@ -3,15 +3,29 @@ return {
     "neovim/nvim-lspconfig",
     tag="v1.8.0",
     event={"BufReadPre","BufNewFile"},
-    dependencies={"williamboman/mason.nvim","williamboman/mason-lspconfig.nvim","hrsh7th/cmp-nvim-lsp"},
+    dependencies={"williamboman/mason.nvim","williamboman/mason-lspconfig.nvim","WhoIsSethDaniel/mason-tool-installer.nvim","hrsh7th/cmp-nvim-lsp"},
     config=function()
       require("mason").setup({ui={border="rounded",width=0.8,height=0.8}})
+      require("mason-tool-installer").setup({
+        ensure_installed={"ruff","mypy","stylua"},
+        auto_update=false,run_on_start=true,
+      })
       local servers={"bashls","dockerls","gopls","helm_ls","jsonls","lua_ls","pyright","ruff","terraformls","yamlls"}
       local capabilities=require("cmp_nvim_lsp").default_capabilities()
       local lspconfig=require("lspconfig")
       vim.diagnostic.config({
         virtual_text=false,signs=true,underline=true,update_in_insert=false,
         severity_sort=true,float={border="rounded",source="if_many"},
+      })
+      vim.api.nvim_create_autocmd("LspAttach",{
+        group=vim.api.nvim_create_augroup("mamahoos-inlay-hints",{clear=true}),
+        callback=function(ev)
+          local client=vim.lsp.get_client_by_id(ev.data.client_id)
+          if not client or not client.server_capabilities.inlayHintProvider then return end
+          if not vim.lsp.inlay_hint then return end
+          local ok=pcall(vim.lsp.inlay_hint.enable,true,{bufnr=ev.buf})
+          if not ok then pcall(vim.lsp.inlay_hint.enable,ev.buf,true) end
+        end,
       })
       local function python_path(start)
         if vim.env.VIRTUAL_ENV then
@@ -41,6 +55,12 @@ return {
                 autoSearchPaths=true,
                 useLibraryCodeForTypes=true,
                 diagnosticMode="openFilesOnly",
+                inlayHints={
+                  callArgumentNames="partial",
+                  functionReturnTypes=false,
+                  variableTypes=false,
+                  pytestParameters=true,
+                },
               },
             },
           },
@@ -75,4 +95,5 @@ return {
   -- Keep both plugins on compatible major versions until migrating together.
   {"williamboman/mason.nvim",version="1.11.0",cmd={"Mason","MasonInstall","MasonUpdate"},opts={}},
   {"williamboman/mason-lspconfig.nvim",version="1.32.0",lazy=true},
+  {"WhoIsSethDaniel/mason-tool-installer.nvim",lazy=true},
 }

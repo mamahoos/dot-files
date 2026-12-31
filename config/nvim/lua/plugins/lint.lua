@@ -19,6 +19,8 @@ return {
           if vim.fn.executable(p)==1 then return p end
         end
         if vim.fn.executable("mypy")==1 then return "mypy" end
+        local mason=vim.fn.stdpath("data").."/mason/bin/mypy"
+        if vim.fn.executable(mason)==1 then return mason end
         return nil
       end
       vim.api.nvim_create_autocmd({"BufReadPost","BufWritePost","InsertLeave"},{
