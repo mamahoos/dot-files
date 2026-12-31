@@ -1,0 +1,32 @@
+@import 'colors.css';
+
+
+/* Ghostty Green — Minimal Scrollbars */
+
+scrollbar,
+scrollbar trough {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+
+scrollbar slider {
+    background: rgba(184, 232, 188, 0.35);
+    border: none;
+    box-shadow: none;
+    border-radius: 999px;
+    min-width: 4px;
+    min-height: 4px;
+}
+
+scrollbar slider:hover {
+    background: #4ED66D;
+}
+
+/* Remove unwanted separators */
+scrollbar separator {
+    background: transparent;
+    border: none;
+}
+

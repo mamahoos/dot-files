@@ -1,0 +1,14 @@
+# Captured 2026-12-31 from this machine. Orchis itself is not vendored
+# (~/.themes). These names plus the CSS overlays are the restore point.
+
+org.gnome.desktop.interface gtk-theme     Orchis-Grey-Dark-Compact
+org.gnome.desktop.interface icon-theme    Fluent-green-dark
+org.gnome.desktop.interface color-scheme  prefer-dark
+
+# GTK4 was a full-theme install (not an overlay):
+# ~/.config/gtk-4.0/gtk.css -> ~/.themes/Orchis-Grey-Dark-Grey-Dark-Compact/gtk-4.0/gtk.css
+# ~/.config/gtk-4.0/gtk-dark.css and assets: same theme directory.
+
+# gtk-3.0/settings.ini still says gtk-theme-name=Breeze — that is the
+# KDE ColorReload/window-decorations module, not GNOME. GNOME follows
+# gsettings above.
