@@ -32,9 +32,16 @@ return {
           {name="path",priority=500},{name="buffer",keyword_length=3,priority=250},
         }),
         formatting={fields={"abbr","kind","menu"},format=function(entry,item)
-          local labels={nvim_lsp="[LSP]",luasnip="[SNIP]",path="[PATH]",buffer="[BUF]",cmdline="[CMD]"}
+          local labels={nvim_lsp="[LSP]",luasnip="[SNIP]",path="[PATH]",buffer="[BUF]",cmdline="[CMD]",["vim-dadbod-completion"]="[DB]"}
           item.menu=labels[entry.source.name] or ""; return item
         end},
+      })
+      cmp.setup.filetype({"sql","mysql","plsql"},{
+        sources=cmp.config.sources({
+          {name="vim-dadbod-completion",priority=1100},
+          {name="nvim_lsp",priority=1000},
+          {name="buffer",keyword_length=3,priority=250},
+        }),
       })
       cmp.setup.cmdline({"/","?"},{
         mapping=cmp.mapping.preset.cmdline(),
