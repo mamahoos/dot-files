@@ -29,7 +29,9 @@ background = 020603
 foreground = B8E8BC
 
 cursor-color = 7CFF88
-cursor-text = 020603
+# Keep the cell glyph in the normal foreground. #020603 on a translucent
+# gold block made the character disappear into the glass.
+cursor-text = B8E8BC
 
 # Dim gold (same tone as split-divider-color below) instead of dim green:
 # the one thing you grab/select in a plain, no-split window gets the
@@ -103,7 +105,8 @@ background-blur = 30
 
 cursor-style = block
 cursor-style-blink = true
-cursor-opacity = 1
+# Native fill stays a hint; command lighting is the rim/halo in cursor_sweep.
+cursor-opacity = 0.22
 adjust-cursor-height = -28%
 adjust-cursor-thickness = -20%
 
@@ -190,4 +193,6 @@ window-vsync = true
 custom-shader = shaders/cursor_sweep.glsl
 custom-shader = shaders/boo-cursor.glsl
 custom-shader = shaders/typing-fx.glsl
+# Temporary: glyph bloom only (glass-safe). Comment out to revert.
+custom-shader = shaders/bloom-glass.glsl
 custom-shader-animation = always

@@ -25,13 +25,26 @@ bool modeIsInsert() {
 // --- MODE AURA CONFIGURATION (restrained: depth over shine) ---
 const float AURA_EDGE      = 1.100; // px, tight light edge around the cursor
 const float AURA_EDGE_INS  = 0.400; // edge alpha, insert (underline) — blinks with the bar
-const float AURA_EDGE_CMD  = 0.450; // edge alpha, command (block)
-const float AURA_SKIRT     = 7.000; // px, wide falloff of the dark skirt
+const float AURA_SKIRT     = 7.000; // px, wide falloff of the dark skirt (insert only)
 const float AURA_SKIRT_A   = 0.160; // max darkening of the skirt
 const float AURA_GLOW      = 3.500; // px, wide halo around the cursor
 const float AURA_GLOW_INS  = 0.015; // halo alpha, insert — blinks with the bar
-const float AURA_GLOW_CMD  = 0.030; // halo alpha, command — small and steady
-const float CMD_FLASH_TIME = 0.140; // brief edge lift after a cursor change
+// Command block: rounded glass plate, warmer gold than OSC #D6B85A.
+const float CMD_ROUND_PX   = 2.600;
+const float CMD_SOFT_PX    = 2.400;
+const float CMD_FILL       = 0.06;  // almost no dye in the glyph — rim carries the color
+const float CMD_ADD        = 0.04;
+const float CMD_RIM_PX     = 1.350;
+const float CMD_RIM_A      = 0.42;
+const float CMD_GLOW_IN    = 2.400; // tight halo
+const float CMD_GLOW_IN_A  = 0.18;
+const float CMD_GLOW_OUT   = 7.500; // spill onto glass
+const float CMD_GLOW_OUT_A = 0.07;
+const float CMD_FLASH_TIME = 0.160;
+// sRGB stops (linearized at use). Core = catchlight, body = theme gold, halo = amber.
+const vec3 CMD_CORE_SRGB = vec3(0.98, 0.88, 0.52); // #FAD380
+const vec3 CMD_BODY_SRGB = vec3(0.91, 0.71, 0.29); // #E8B64A
+const vec3 CMD_HALO_SRGB = vec3(0.93, 0.64, 0.18); // #EDA32E
 
 // --- CONSTANTS for easing functions ---
 const float PI = 3.14159265359;
@@ -110,6 +123,18 @@ float getSdfRectangle(in vec2 point, in vec2 center, in vec2 halfSize)
 {
     vec2 d = abs(point - center) - halfSize;
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
+
+float getSdfRoundedRect(in vec2 point, in vec2 center, in vec2 halfSize, float radius)
+{
+    float r = min(radius, min(halfSize.x, halfSize.y));
+    vec2 d = abs(point - center) - (halfSize - vec2(r));
+    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
+}
+
+vec2 vuToUv(vec2 p) {
+    vec2 frag = (p * iResolution.y + iResolution.xy) * 0.5;
+    return frag / iResolution.xy;
 }
 
 // Based on Inigo Quilez's 2D distance functions article: https://iquilezles.org/articles/distfunctions2d/
@@ -262,41 +287,56 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
         newColor = mix(newColor, fragColor, step(sdfCurrentCursor, 0.));
     }
 
-    // --- Per-mode cursor aura (outside the cursor rect only) ----------------
-    // Depth instead of shine: a wide, faint shadow skirt settles the cursor
-    // into the surface, a small halo spills the mode color outward (steady
-    // for command, blinking with the bar for insert) and a tight edge carries
-    // the mode color. Command mode lifts the edge briefly after each cursor
-    // change (iTimeCursorChange resets on position *or* color change, and
-    // ~/.inputrc changes both per mode); insert mode's underline blinks
-    // natively, so its whole aura (skirt, halo and rim) only lights while
-    // the bar is actually on screen — no halo may float over the blink gap.
+    // --- Per-mode cursor treatment ------------------------------------------
+    // Insert: skirt + tight rim, gated on the native underline blink.
+    // Command: round and feather the native block, keep it translucent so
+    // the glyph/glass show through, then add a small gold light (no dark
+    // well — that reads as mud on a transparent window).
     if (iCursorVisible != 0) {
-        float lit = 1.0;
-        if (modeIsInsert()) lit = insertBarLit(centerCC, currentCursor);
-        if (lit > 0.5) {
-            float unit = normalize(vec2(1.0, 1.0), 0.).x; // 1 device px in vu units
-            float outside = max(sdfCurrentCursor, 0.0);
-
-            // Wide skirt: dims nearby content a little, like a shallow well.
-            float skirt = clamp(exp(-outside / (unit * AURA_SKIRT)) * AURA_SKIRT_A, 0.0, 1.0);
-            newColor = mix(newColor, vec4(newColor.rgb * 0.5, newColor.a), skirt);
-
-            // Wide halo: the mode color's light spill. Insert blinks with
-            // the bar; command keeps a small steady glow (never blinks).
-            float glowAlpha = modeIsInsert() ? AURA_GLOW_INS : AURA_GLOW_CMD;
-            float glow = clamp(exp(-outside / (unit * AURA_GLOW)) * glowAlpha, 0.0, 1.0);
-            newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), glow);
-
-            // Tight edge in the mode color, lifted only right after a change.
-            float lift = 1.0;
-            if (!modeIsInsert()) {
-                float since = iTime - iTimeCursorChange;
-                lift = mix(0.55, 1.0, 1.0 - smoothstep(0.0, CMD_FLASH_TIME, since));
+        float unit = normalize(vec2(1.0, 1.0), 0.).x;
+        if (modeIsInsert()) {
+            float lit = insertBarLit(centerCC, currentCursor);
+            if (lit > 0.5) {
+                float outside = max(sdfCurrentCursor, 0.0);
+                float skirt = clamp(exp(-outside / (unit * AURA_SKIRT)) * AURA_SKIRT_A, 0.0, 1.0);
+                newColor = mix(newColor, vec4(newColor.rgb * 0.5, newColor.a), skirt);
+                float glow = clamp(exp(-outside / (unit * AURA_GLOW)) * AURA_GLOW_INS, 0.0, 1.0);
+                newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), glow);
+                float edge = clamp(exp(-outside / (unit * AURA_EDGE)) * AURA_EDGE_INS, 0.0, 1.0);
+                newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), edge);
             }
-            float edgeAlpha = (modeIsInsert() ? AURA_EDGE_INS : AURA_EDGE_CMD) * lift;
-            float edge = clamp(exp(-outside / (unit * AURA_EDGE)) * edgeAlpha, 0.0, 1.0);
-            newColor = mix(newColor, vec4(sRGBToLinear(iCurrentCursorColor.rgb), newColor.a), edge);
+        } else {
+            float since = iTime - iTimeCursorChange;
+            float lift = mix(0.78, 1.12, 1.0 - smoothstep(0.0, CMD_FLASH_TIME, since));
+            vec3 osc   = sRGBToLinear(iCurrentCursorColor.rgb);
+            vec3 core  = mix(osc, sRGBToLinear(CMD_CORE_SRGB), 0.85);
+            vec3 body  = mix(osc, sRGBToLinear(CMD_BODY_SRGB), 0.70);
+            vec3 halo  = mix(osc, sRGBToLinear(CMD_HALO_SRGB), 0.80);
+            float sdfRound = getSdfRoundedRect(
+                vu, centerCC, currentCursor.zw * 0.5, unit * CMD_ROUND_PX);
+            float plate = 1.0 - smoothstep(-unit * CMD_SOFT_PX, unit * CMD_SOFT_PX, sdfRound);
+            // Color/light live on the rim. The cell center stays the glyph.
+            float rimBand = exp(-abs(sdfRound) / (unit * CMD_RIM_PX));
+            float rim = rimBand * CMD_RIM_A * lift;
+            float glowIn  = exp(-max(sdfRound, 0.0) / (unit * CMD_GLOW_IN))  * CMD_GLOW_IN_A  * lift;
+            float glowOut = exp(-max(sdfRound, 0.0) / (unit * CMD_GLOW_OUT)) * CMD_GLOW_OUT_A * lift;
+            // Upper-left catchlight so the plate reads as lit glass, not flat dye.
+            vec2 rel = (vu - centerCC) / max(currentCursor.zw, vec2(1e-4));
+            float ndl = clamp(0.5 + 0.55 * dot(normalize(rel + vec2(1e-5)), vec2(-0.42, 0.88)), 0.0, 1.0);
+            vec3 dye = mix(body, core, ndl * ndl);
+            vec2 hs = currentCursor.zw * 0.5 + vec2(unit * 3.0);
+            vec3 bgEst =
+                (texture(iChannel0, vuToUv(centerCC + vec2( hs.x, 0.0))).rgb +
+                 texture(iChannel0, vuToUv(centerCC + vec2(-hs.x, 0.0))).rgb +
+                 texture(iChannel0, vuToUv(centerCC + vec2(0.0,  hs.y))).rgb +
+                 texture(iChannel0, vuToUv(centerCC + vec2(0.0, -hs.y))).rgb) * 0.25;
+            float square = 1.0 - smoothstep(-unit * 0.4, unit * 0.4, sdfCurrentCursor);
+            float corner = max(square - plate, 0.0);
+            newColor.rgb = mix(newColor.rgb, bgEst, corner);
+            newColor.rgb = mix(newColor.rgb, mix(newColor.rgb, dye, CMD_FILL), plate * rimBand);
+            newColor.rgb += dye  * (CMD_ADD * rimBand * (0.55 + 0.45 * ndl));
+            newColor.rgb += core * rim;
+            newColor.rgb += halo * (glowIn + glowOut);
         }
     }
 
