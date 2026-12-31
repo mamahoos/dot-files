@@ -7,7 +7,7 @@ return {
     config=function()
       require("mason").setup({ui={border="rounded",width=0.8,height=0.8}})
       require("mason-tool-installer").setup({
-        ensure_installed={"ruff","mypy","stylua"},
+        ensure_installed={"ruff","mypy","stylua","sqlfluff","postgres-language-server"},
         auto_update=false,run_on_start=true,
       })
       local servers={"bashls","dockerls","gopls","helm_ls","jsonls","lua_ls","pyright","ruff","terraformls","yamlls"}
@@ -89,6 +89,18 @@ return {
           lspconfig[server].setup(opts)
         end,
       })
+      -- Not in mason-lspconfig 1.32; attach by hand. Needs postgres-language-server
+      -- (Mason) or postgrestools on PATH. Optional project file:
+      -- postgres-language-server.jsonc (`postgres-language-server init`).
+      if lspconfig.postgres_lsp then
+        local pg_cmd={"postgrestools","lsp-proxy"}
+        if vim.fn.executable("postgres-language-server")==1 then
+          pg_cmd={"postgres-language-server","lsp-proxy"}
+        elseif vim.fn.executable(vim.fn.stdpath("data").."/mason/bin/postgres-language-server")==1 then
+          pg_cmd={vim.fn.stdpath("data").."/mason/bin/postgres-language-server","lsp-proxy"}
+        end
+        lspconfig.postgres_lsp.setup({capabilities=capabilities,cmd=pg_cmd,filetypes={"sql"}})
+      end
     end,
   },
   -- mason-lspconfig 1.x uses the Mason 1.x package/registry API.

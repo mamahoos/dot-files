@@ -13,8 +13,12 @@ return {
         markdown={"prettier"},html={"prettier"},css={"prettier"},
         javascript={"prettier"},typescript={"prettier"},
         terraform={"terraform_fmt"},hcl={"terraform_fmt"},
+        sql={"sqlfluff"},mysql={"sqlfluff"},plsql={"sqlfluff"},
       },
-      formatters={shfmt={prepend_args={"-i","2"}}},
+      formatters={
+        shfmt={prepend_args={"-i","2"}},
+        sqlfluff={prepend_args={"--dialect","postgres"}},
+      },
       format_on_save=function(bufnr)
         if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then return end
         return {timeout_ms=1500,lsp_format="fallback"}

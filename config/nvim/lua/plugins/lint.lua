@@ -6,7 +6,8 @@ return {
     event={"BufReadPost","BufWritePost","InsertLeave"},
     config=function()
       local lint=require("lint")
-      lint.linters_by_ft={python={"mypy"}}
+      lint.linters_by_ft={python={"mypy"},sql={"sqlfluff"},mysql={"sqlfluff"}}
+      lint.linters.sqlfluff.args={"lint","--format=json","--dialect","postgres","-"}
       local function mypy_cmd()
         if vim.env.VIRTUAL_ENV then
           local p=vim.env.VIRTUAL_ENV.."/bin/mypy"
@@ -26,11 +27,21 @@ return {
       vim.api.nvim_create_autocmd({"BufReadPost","BufWritePost","InsertLeave"},{
         group=vim.api.nvim_create_augroup("mamahoos-nvim-lint",{clear=true}),
         callback=function(ev)
-          if vim.bo[ev.buf].filetype~="python" then return end
-          local cmd=mypy_cmd()
-          if not cmd then return end
-          lint.linters.mypy.cmd=cmd
-          lint.try_lint()
+          local ft=vim.bo[ev.buf].filetype
+          if ft=="python" then
+            local cmd=mypy_cmd()
+            if not cmd then return end
+            lint.linters.mypy.cmd=cmd
+            lint.try_lint("mypy")
+            return
+          end
+          if ft=="sql" or ft=="mysql" then
+            local sqlfluff=vim.fn.stdpath("data").."/mason/bin/sqlfluff"
+            if vim.fn.executable("sqlfluff")==1 or vim.fn.executable(sqlfluff)==1 then
+              if vim.fn.executable("sqlfluff")~=1 then lint.linters.sqlfluff.cmd=sqlfluff end
+              lint.try_lint("sqlfluff")
+            end
+          end
         end,
       })
     end,
