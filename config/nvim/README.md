@@ -82,6 +82,8 @@ The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, l
 | `Space cf` | Format file / selection |
 | `Space cF` | Toggle format on save |
 | `Space tt` / `Space th` / `Space tv` | Integrated terminal |
+| `Space q` | Database UI (dadbod) |
+| `Space re` | Explain regex (Hypersonic) |
 | `gd`, `gr`, `gi`, `K` | Definition, references, implementation, hover |
 | `[d` / `]d` | Previous / next diagnostic |
 
@@ -99,10 +101,13 @@ Configured LSP servers:
 - Terraform: terraform-ls
 - Helm: helm_ls
 - Lua: lua-language-server
+- SQL: postgres_lsp (Postgres; optional `postgres-language-server.jsonc` in the project root)
 
 Optional Python type check: `mypy` via nvim-lint when `mypy` is on PATH, in `.venv`, or installed by Mason. Pyright is the in-editor type checker; mypy is the project-strict second pass.
 
-`mason-tool-installer` installs `ruff`, `mypy` and `stylua` on start. Pyright inlay hints show partial call argument names (muted italic). `:` and `/` use nvim-cmp (`cmp-cmdline`).
+`mason-tool-installer` installs `ruff`, `mypy`, `stylua`, `sqlfluff` and `postgres-language-server` on start. Pyright inlay hints show partial call argument names (muted italic). `:` and `/` use nvim-cmp (`cmp-cmdline`).
+
+SQL buffers: Treesitter `sql`, sqlfluff (Postgres dialect) for lint/format, dadbod UI (`Space q`) for live queries. Connections are stored under Neovim's data dir, not this repo. Regex: Treesitter `regex`; `Space re` / `:Hypersonic` explains the pattern.
 
 Configured formatters:
 - Python: Ruff
@@ -111,8 +116,9 @@ Configured formatters:
 - Lua: StyLua
 - JSON / YAML / Markdown / web: Prettier
 - Terraform / HCL: terraform fmt
+- SQL: sqlfluff (`--dialect postgres`)
 
-Mason installs `ruff` / `mypy` / `stylua`. Other formatters still come from the system PATH; missing ones are reported by `:ConformInfo`.
+Mason installs `ruff` / `mypy` / `stylua` / `sqlfluff` / `postgres-language-server`. Other formatters still come from the system PATH; missing ones are reported by `:ConformInfo`.
 
 ## Snippets
 
