@@ -136,6 +136,9 @@ main() {
     return 1
   fi
   _smoke_assert_link "$dest_home/.gnupg/gpg.conf" "$REPO_ROOT/home/.gnupg/gpg.conf"
+  _smoke_assert_link "$dest_config/gtk" "$REPO_ROOT/config/gtk"
+  _smoke_assert_link "$dest_config/gtk-3.0/gtk.css" "$REPO_ROOT/config/gtk/overlay/gtk-3.0.css"
+  _smoke_assert_link "$dest_config/gtk-4.0/gtk.css" "$REPO_ROOT/config/gtk/overlay/gtk-4.0.css"
 
   # Links an older layout left behind are pruned; foreign dangling links stay.
   ln -s "$REPO_ROOT/home/.bash_aliases" "$dest_home/.bash_aliases"
@@ -236,13 +239,17 @@ main() {
   for config_entry in "${config_entries[@]}"; do
     config_name="$(basename "$config_entry")"
     # config/bash is asserted separately above (_smoke_assert_bash_tree).
-    if [[ "$config_name" == "bash" || "$config_name" == "ghostty" || "$config_name" == "vscode" ]]; then
+    if [[ "$config_name" == "bash" || "$config_name" == "ghostty" || "$config_name" == "vscode" || "$config_name" == "gtk" ]]; then
       continue
     fi
     _smoke_assert_link "$dest_shell/.config/$config_name" "$config_entry"
   done
   if [[ -e "$dest_shell/.config/ghostty" ]]; then
     _smoke_error "--shell-only linked Ghostty config"
+    return 1
+  fi
+  if [[ -e "$dest_shell/.config/gtk" || -e "$dest_shell/.config/gtk-3.0/gtk.css" ]]; then
+    _smoke_error "--shell-only linked GTK overlays"
     return 1
   fi
   if [[ -e "$dest_shell/.config/vscode" || -e "$dest_shell/.config/Code" ]]; then

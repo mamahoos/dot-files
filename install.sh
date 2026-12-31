@@ -141,6 +141,8 @@ _link_config_tree() {
     name="$(basename "$entry")"
     # config/bash is linked file by file: see _link_bash_tree.
     # VS Code settings go to ~/.config/Code/User via _link_vscode.
+    # config/gtk is the overlay repo dir (~/.config/gtk). gtk-3.0/gtk.css
+    # is linked separately by _link_gtk_overlays so bookmarks stay local.
     if [[ "$name" == "bash" || "$name" == "vscode" ]]; then
       continue
     fi
@@ -163,13 +165,26 @@ _link_config_tree_shell_only() {
   for entry in "$CONFIG_SRC"/*; do
     name="$(basename "$entry")"
     # config/bash is linked file by file: see _link_bash_tree.
-    if [[ "$name" == "bash" || "$name" == "ghostty" || "$name" == "vscode" ]]; then
+    if [[ "$name" == "bash" || "$name" == "ghostty" || "$name" == "vscode" || "$name" == "gtk" ]]; then
       continue
     fi
     _link_one "$entry" "$TARGET_CONFIG/$name"
   done
   shopt -u nullglob dotglob
   _link_bash_tree
+}
+
+# Overlay only: do not replace ~/.config/gtk-3.0 (bookmarks, KDE ColorReload).
+_link_gtk_overlays() {
+  local gtk3_css="$CONFIG_SRC/gtk/overlay/gtk-3.0.css"
+  local gtk4_css="$CONFIG_SRC/gtk/overlay/gtk-4.0.css"
+
+  if [[ -f "$gtk3_css" ]]; then
+    _link_one "$gtk3_css" "$TARGET_CONFIG/gtk-3.0/gtk.css"
+  fi
+  if [[ -f "$gtk4_css" ]]; then
+    _link_one "$gtk4_css" "$TARGET_CONFIG/gtk-4.0/gtk.css"
+  fi
 }
 
 # GNOME/GTK look up Icon=com.mitchellh.ghostty in hicolor, not ~/.config/ghostty.
@@ -370,6 +385,7 @@ main() {
     mkdir -p "$TARGET_CONFIG"
     _link_home_tree
     _link_config_tree
+    _link_gtk_overlays
     _link_ghostty_icon
     _link_vscode
     _write_prompt_identity 0

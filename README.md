@@ -32,6 +32,7 @@ Git identity is layered, not baked in: `home/.gitconfig` is plain aliases/settin
 │   ├── bash-completion/completions/
 │   ├── bat/  btop/  htop/  tmux/  ghostty/
 │   ├── glow/           # see "Glow" below
+│   ├── gtk/            # Orchis overlay + Ghostty Green; see config/gtk/README.md
 │   └── vscode/         # → ~/.config/Code/User/ (not ~/.config/vscode)
 ├── install.sh
 ├── Makefile              # `make help` for everything local
