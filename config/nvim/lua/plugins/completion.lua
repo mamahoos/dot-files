@@ -1,8 +1,8 @@
 return {
   {
     "hrsh7th/nvim-cmp",
-    event="InsertEnter",
-    dependencies={"hrsh7th/cmp-nvim-lsp","hrsh7th/cmp-buffer","hrsh7th/cmp-path","saadparwaiz1/cmp_luasnip","L3MON4D3/LuaSnip","rafamadriz/friendly-snippets"},
+    event={"InsertEnter","CmdlineEnter"},
+    dependencies={"hrsh7th/cmp-nvim-lsp","hrsh7th/cmp-buffer","hrsh7th/cmp-path","hrsh7th/cmp-cmdline","saadparwaiz1/cmp_luasnip","L3MON4D3/LuaSnip","rafamadriz/friendly-snippets"},
     config=function()
       local cmp=require("cmp")
       local ls=require("luasnip")
@@ -32,9 +32,17 @@ return {
           {name="path",priority=500},{name="buffer",keyword_length=3,priority=250},
         }),
         formatting={fields={"abbr","kind","menu"},format=function(entry,item)
-          local labels={nvim_lsp="[LSP]",luasnip="[SNIP]",path="[PATH]",buffer="[BUF]"}
+          local labels={nvim_lsp="[LSP]",luasnip="[SNIP]",path="[PATH]",buffer="[BUF]",cmdline="[CMD]"}
           item.menu=labels[entry.source.name] or ""; return item
         end},
+      })
+      cmp.setup.cmdline({"/","?"},{
+        mapping=cmp.mapping.preset.cmdline(),
+        sources={{name="buffer"}},
+      })
+      cmp.setup.cmdline(":",{
+        mapping=cmp.mapping.preset.cmdline(),
+        sources=cmp.config.sources({{name="path"}},{{name="cmdline"}}),
       })
     end,
   },
