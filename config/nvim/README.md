@@ -90,7 +90,7 @@ The top row is a **bufferline**, not Vim tabpages: each open file is a buffer, l
 ## Language support
 
 Configured LSP servers:
-- Python: Pyright
+- Python: Pyright (`standard` types + import/framework completion; uses `.venv`) and Ruff (lint)
 - Go: gopls
 - Bash: bash-language-server
 - YAML: yaml-language-server
@@ -99,6 +99,8 @@ Configured LSP servers:
 - Terraform: terraform-ls
 - Helm: helm_ls
 - Lua: lua-language-server
+
+Optional Python type check: `mypy` via nvim-lint when `mypy` is on PATH or in `.venv`. Pyright is the in-editor type checker; mypy is the project-strict second pass.
 
 Configured formatters:
 - Python: Ruff
