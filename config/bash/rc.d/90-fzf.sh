@@ -205,10 +205,15 @@ __fzf_files() {
 # 5. Readline bindings
 # ==============================================================================
 
-# These bindings are loaded after ~/.inputrc and intentionally take precedence.
-bind -x '"\C-r": __fzf_history'
-bind -x '"\C-t": __fzf_files'
-bind -x '"\C-x\C-t": __fzf_files'
+# After ~/.inputrc (vi-insert still has C-t = transpose-chars, C-r =
+# reverse-search-history). bind without -m only hits the emacs map, so
+# vi-mode Ghostty never saw these. Apply to every map we actually use.
+for _fzf_map in emacs vi-insert vi-command; do
+    bind -m "$_fzf_map" -x '"\C-r": __fzf_history'
+    bind -m "$_fzf_map" -x '"\C-t": __fzf_files'
+    bind -m "$_fzf_map" -x '"\C-x\C-t": __fzf_files'
+done
+unset _fzf_map
 
 # ==============================================================================
 # 6. Cleanup
