@@ -189,10 +189,16 @@ shell-integration-features = ssh-env,ssh-terminfo,title,no-cursor,sudo
 window-vsync = true
 
 # Mode-aware shaders: Sweep (sahaj-b) in command (block); Boo + typing-fx
-# in insert (blinking underline, CSI 3 q from ~/.inputrc). No warp/ripple.
+# in insert (blinking underline, CSI 3 q from ~/.inputrc).
 custom-shader = shaders/cursor_sweep.glsl
 custom-shader = shaders/boo-cursor.glsl
 custom-shader = shaders/typing-fx.glsl
-# Temporary: glyph bloom only (glass-safe). Comment out to revert.
+# TEMPORARY trio — comment these three out (and bloom stays) to revert:
+# 1) mode-ripple: one-shot line glitch on insert <-> command (no ring)
+# 2) line-afterglow: one-shot scan on a real cursor hop (no idle shimmer)
+# 3) vignette-glass: last pass after bloom
+custom-shader = shaders/mode-ripple.glsl
 custom-shader = shaders/bloom-glass.glsl
+custom-shader = shaders/line-afterglow.glsl
+custom-shader = shaders/vignette-glass.glsl
 custom-shader-animation = always

@@ -66,8 +66,8 @@ const float FX_BLUR            = 1.5;  // px, antialiasing width
 const float MAX_JUMP_CELLS     = 2.5;  // skip smear beyond this (prompt redraws etc.)
 // sahaj-b / Neovide: long hops skip the trail, but still ease the *glyphs*
 // into view. Used when a whole line is pasted/echoed on the same row.
-const float LINE_PRINT_TIME    = 0.16; // s, left-to-right reveal of a dumped line
-const float LINE_PRINT_ALPHA   = 0.22; // glyph-only, quieter than per-key POP_FLASH
+const float LINE_PRINT_TIME    = 0.28; // s, left-to-right reveal of a dumped line
+const float LINE_PRINT_ALPHA   = 0.45; // glyph-only; green-on-green needs this loud
 // Fresh-character pop: typing prints AT the cursor then advances, so the new
 // glyph sits exactly at iPreviousCursor's cell. The last POP_CELLS printed
 // characters flash together on each keystroke (newest one also rises into
