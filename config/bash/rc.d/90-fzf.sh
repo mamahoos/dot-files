@@ -101,9 +101,11 @@ __fzf_history() {
 # 4. File picker — Ctrl-T / Ctrl-X Ctrl-T
 # ==============================================================================
 
-# Candidate source:
+# Candidate source (streamed into fzf — never mapfile the whole tree first):
 #   fd/fdfind: respects ignore rules, includes hidden entries, skips .git.
 #   find: portable fallback; excludes .git but does not read ignore files.
+# Do not pass --follow: from $HOME it walks symlink farms (Steam, toolchains)
+# and the picker appears to hang with a blank screen.
 #
 # File shortcuts:
 #   Enter       Insert selected path(s), shell-escaped; does not execute
@@ -128,40 +130,36 @@ __fzf_history() {
 # %q quoting protects spaces and shell metacharacters in selected filenames.
 # Shared selector: returns the selected raw paths, one per line.
 # Keeping selection separate lets both ff and the Readline widget reuse one UI.
+#
+# Preview sits below the list (same as Ctrl-R). A right-side pane plus BiCon
+# RTL rewriting can leave the file list at width 0 — fzf still accepts keys
+# but draws nothing. F3/F4 still cycle to a right preview.
 __fzf_files_select() {
-    local -a candidates
+    local preview
+    preview='if [[ -d {} ]]; then if command -v eza >/dev/null 2>&1; then command eza --tree --level=2 --color=always --icons=never -- {}; else ls -lah -- {}; fi; elif [[ -f {} ]]; then mime=$(file --mime-type -b -- {} 2>/dev/null); case "$mime" in image/*) if command -v chafa >/dev/null 2>&1; then chafa --size="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}" -- {}; else file -- {}; fi ;; text/*|application/json|application/xml|application/javascript|application/x-shellscript) if command -v batcat >/dev/null 2>&1; then batcat --style=numbers,changes --color=always --paging=never -- {}; elif command -v bat >/dev/null 2>&1; then bat --style=numbers,changes --color=always --paging=never -- {}; else sed -n "1,300p" -- {}; fi ;; *) file -- {} ;; esac; else printf "No preview available\n"; fi 2>/dev/null | head -300'
 
     if [[ -n $_FZF_FD ]]; then
-        mapfile -t candidates < <(
-            "$_FZF_FD" --hidden --follow --type f --type d \
-                --exclude .git --exclude .cache . 2>/dev/null
-        )
+        "$_FZF_FD" --hidden --type f --type d \
+            --exclude .git --exclude .cache . 2>/dev/null
     else
-        mapfile -t candidates < <(
-            find . -path './.git' -prune -o \
-                \( -type f -o -type d \) -print 2>/dev/null
-        )
-    fi
-
-    (("${#candidates[@]}")) || return 0
-
-    printf '%s\n' "${candidates[@]}" |
-        fzf \
-            --multi \
-            --prompt=' files ❯ ' \
-            --header='Tab: select · Enter: confirm · Ctrl-O: nvim · F2: preview' \
-            --preview='if [[ -d {} ]]; then if command -v eza >/dev/null 2>&1; then eza --tree --level=2 --color=always --icons=auto -- {}; else ls -lah -- {}; fi; elif [[ -f {} ]]; then mime=$(file --mime-type -b -- {} 2>/dev/null); case "$mime" in image/*) if command -v chafa >/dev/null 2>&1; then chafa --size="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}" -- {}; else file -- {}; fi ;; text/*|application/json|application/xml|application/javascript|application/x-shellscript) if command -v batcat >/dev/null 2>&1; then batcat --style=numbers,changes --color=always --paging=never -- {}; elif command -v bat >/dev/null 2>&1; then bat --style=numbers,changes --color=always --paging=never -- {}; else sed -n "1,300p" -- {}; fi ;; *) file -- {} ;; esac; else printf "No preview available\\n"; fi 2>/dev/null | head -300' \
-            --preview-window='right,55%,wrap,border-left' \
-            --bind='ctrl-a:select-all' \
-            --bind='ctrl-o:execute(nvim -- {})' \
-            --bind='ctrl-s:toggle-sort' \
-            --bind='ctrl-d:half-page-down,ctrl-u:half-page-up' \
-            --bind='ctrl-y:execute-silent(printf "%s\\n" {+} | xclip -selection clipboard 2>/dev/null)' \
-            --bind='f2:toggle-preview' \
-            --bind='f3:change-preview-window(right,55%,wrap,border-left|right,70%,wrap,border-left|down,65%,wrap,border-top)' \
-            --bind='f4:change-preview-window(right,55%,wrap,border-left|down,65%,wrap,border-top)' \
-            --bind='f5:toggle-preview' \
-            --bind='ctrl-right:change-preview-window(right,65%,wrap,border-left|right,75%,wrap,border-left|right,85%,wrap,border-left)'
+        find . -path './.git' -prune -o \
+            \( -type f -o -type d \) -print 2>/dev/null
+    fi | fzf \
+        --multi \
+        --prompt=' files ❯ ' \
+        --header='Tab: select · Enter: confirm · Ctrl-O: nvim · F2: preview' \
+        --preview="$preview" \
+        --preview-window='down,40%,wrap,border-top' \
+        --bind='ctrl-a:select-all' \
+        --bind='ctrl-o:execute(nvim -- {})' \
+        --bind='ctrl-s:toggle-sort' \
+        --bind='ctrl-d:half-page-down,ctrl-u:half-page-up' \
+        --bind='ctrl-y:execute-silent(printf "%s\\n" {+} | xclip -selection clipboard 2>/dev/null)' \
+        --bind='f2:toggle-preview' \
+        --bind='f3:change-preview-window(down,40%,wrap,border-top|right,55%,wrap,border-left|right,70%,wrap,border-left)' \
+        --bind='f4:change-preview-window(down,40%,wrap,border-top|right,55%,wrap,border-left)' \
+        --bind='f5:toggle-preview' \
+        --bind='ctrl-right:change-preview-window(right,55%,wrap,border-left|right,65%,wrap,border-left|right,75%,wrap,border-left)'
 }
 
 # Standalone file picker.
