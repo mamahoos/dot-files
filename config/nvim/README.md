@@ -100,7 +100,9 @@ Configured LSP servers:
 - Helm: helm_ls
 - Lua: lua-language-server
 
-Optional Python type check: `mypy` via nvim-lint when `mypy` is on PATH or in `.venv`. Pyright is the in-editor type checker; mypy is the project-strict second pass.
+Optional Python type check: `mypy` via nvim-lint when `mypy` is on PATH, in `.venv`, or installed by Mason. Pyright is the in-editor type checker; mypy is the project-strict second pass.
+
+`mason-tool-installer` installs `ruff`, `mypy` and `stylua` on start. Pyright inlay hints show partial call argument names (muted italic). `:` and `/` use nvim-cmp (`cmp-cmdline`).
 
 Configured formatters:
 - Python: Ruff
@@ -110,7 +112,7 @@ Configured formatters:
 - JSON / YAML / Markdown / web: Prettier
 - Terraform / HCL: terraform fmt
 
-Install formatters with your preferred package manager. Missing formatters are reported by `:ConformInfo`.
+Mason installs `ruff` / `mypy` / `stylua`. Other formatters still come from the system PATH; missing ones are reported by `:ConformInfo`.
 
 ## Snippets
 
