@@ -1,6 +1,36 @@
-/* Ghostty Green overlay on Orchis Grey Dark Compact (GTK 3).
- * Loaded after the theme from ~/.config/gtk-3.0/gtk.css.
- * Does not @import KDE colors.css (that was a light Breeze sheet). */
+@import 'colors.css';
+
+
+/* Ghostty Green — Minimal Scrollbars */
+
+scrollbar,
+scrollbar trough {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+
+scrollbar slider {
+    background: rgba(184, 232, 188, 0.35);
+    border: none;
+    box-shadow: none;
+    border-radius: 999px;
+    min-width: 4px;
+    min-height: 4px;
+}
+
+scrollbar slider:hover {
+    background: #4ED66D;
+}
+
+/* Remove unwanted separators */
+scrollbar separator {
+    background: transparent;
+    border: none;
+}
+
+/* Ghostty Green — Selection / menus */
 
 @define-color ghostty_bg #020603;
 @define-color ghostty_fg #B8E8BC;
@@ -14,53 +44,27 @@
 @define-color theme_selected_fg_color_breeze #E8FFE9;
 
 tooltip {
-  background-color: #07100A;
-  color: @ghostty_fg;
-  border: 1px solid alpha(@ghostty_gold, 0.28);
+    background-color: #07100A;
+    color: @ghostty_fg;
+    border: 1px solid alpha(@ghostty_gold, 0.28);
 }
 
 menu,
 .menu,
 popover {
-  background-color: #07100A;
-  color: @ghostty_fg;
+    background-color: #07100A;
+    color: @ghostty_fg;
 }
 
 menuitem:hover,
 modelbutton:hover,
 .menuitem:hover {
-  background-color: @ghostty_select;
-  color: #E8FFE9;
+    background-color: @ghostty_select;
+    color: #E8FFE9;
 }
 
 selection,
 *:selected {
-  background-color: @ghostty_select;
-  color: #E8FFE9;
-}
-
-scrollbar,
-scrollbar trough {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  outline: none;
-}
-
-scrollbar slider {
-  background: rgba(184, 232, 188, 0.35);
-  border: none;
-  box-shadow: none;
-  border-radius: 999px;
-  min-width: 4px;
-  min-height: 4px;
-}
-
-scrollbar slider:hover {
-  background: @ghostty_neon;
-}
-
-scrollbar separator {
-  background: transparent;
-  border: none;
+    background-color: @ghostty_select;
+    color: #E8FFE9;
 }

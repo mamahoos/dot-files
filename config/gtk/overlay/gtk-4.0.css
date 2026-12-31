@@ -1,7 +1,7 @@
-/* Ghostty Green overlay on Orchis GTK4. Orchis is not vendored; import it
- * from ~/.themes (path relative to ~/.config/gtk-4.0/gtk.css). */
-
 @import "../../.themes/Orchis-Grey-Dark-Grey-Dark-Compact/gtk-4.0/gtk.css";
+
+
+/* Ghostty Green — Accent / chrome */
 
 @define-color ghostty_bg #020603;
 @define-color ghostty_fg #B8E8BC;
@@ -21,17 +21,19 @@
 @define-color theme_selected_fg_color #E8FFE9;
 
 tooltip {
-  background-color: #07100A;
-  color: @ghostty_fg;
+    background-color: #07100A;
+    color: @ghostty_fg;
 }
 
+/* Ghostty Green — Minimal Scrollbars */
+
 scrollbar slider {
-  background: rgba(184, 232, 188, 0.35);
-  min-width: 4px;
-  min-height: 4px;
-  border-radius: 999px;
+    background: rgba(184, 232, 188, 0.35);
+    min-width: 4px;
+    min-height: 4px;
+    border-radius: 999px;
 }
 
 scrollbar slider:hover {
-  background: @ghostty_neon;
+    background: @ghostty_neon;
 }
