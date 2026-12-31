@@ -7,7 +7,7 @@ return {
     lazy=false,
     build=":TSUpdate",
     opts={
-      ensure_installed={"bash","dockerfile","go","gomod","gosum","hcl","helm","json","lua","markdown","markdown_inline","python","query","terraform","toml","vim","vimdoc","yaml"},
+      ensure_installed={"bash","dockerfile","go","gomod","gosum","hcl","helm","json","lua","markdown","markdown_inline","python","query","regex","sql","terraform","toml","vim","vimdoc","yaml"},
       auto_install=true,
       highlight={enable=true},
       indent={enable=true},
