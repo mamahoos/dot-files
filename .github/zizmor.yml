@@ -1,0 +1,13 @@
+# Supply-chain audits for .github/workflows.
+# pull_request_target on delete-merged-sync-branch.yml is required so the job
+# still runs after merge (the refs/pull/N/merge ref is gone — see #124). The
+# job only deletes origin/chore/sync-* with SKILLS_SYNC_TOKEN after regex +
+# label + same-repo checks.
+rules:
+  dangerous-triggers:
+    ignore:
+      - delete-merged-sync-branch.yml
+  # PAT checkout must keep credentials to open sync PRs.
+  artipacked:
+    ignore:
+      - agent-skills-sync.yml
