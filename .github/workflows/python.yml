@@ -1,0 +1,38 @@
+name: Python
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - config/bash/phosphor-print
+      - ruff.toml
+      - .github/workflows/python.yml
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - config/bash/phosphor-print
+      - ruff.toml
+      - .github/workflows/python.yml
+
+concurrency:
+  group: python-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Ruff
+        uses: astral-sh/ruff-action@v3
+        with:
+          src: config/bash/phosphor-print
+          args: check
