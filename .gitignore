@@ -14,8 +14,8 @@ home/.ssh/
 # Cursor project dir (repo root only; home/.cursor/ stays versioned)
 /.cursor/
 
-# ui-ux-pro-max bytecode (search scripts are versioned)
-home/.cursor/skills/ui-ux-pro-max/**/__pycache__/
+# Bytecode from phosphor-print and skill search scripts
+**/__pycache__/
 
 # Logs
 *.log

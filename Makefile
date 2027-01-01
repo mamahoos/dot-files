@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-standard install-minimal lint shellcheck shfmt smoke idempotent startup skills-drift check pre-commit-install gitleaks
+.PHONY: help install install-standard install-minimal lint shellcheck shfmt smoke idempotent startup phosphor skills-drift check pre-commit-install gitleaks
 
 help:
 	@printf '%s\n' \
@@ -16,6 +16,7 @@ help:
 	  'smoke                   ./.github/scripts/test-install-smoke.sh' \
 	  'idempotent              ./.github/scripts/test-install-idempotent.sh' \
 	  'startup                 ./.github/scripts/test-install-shell-startup.sh' \
+	  'phosphor                ./.github/scripts/test-phosphor-print.sh' \
 	  'skills-drift            ./.github/scripts/sync-upstreams.sh --check --pull' \
 	  'pre-commit-install      pre-commit install (Gitleaks, ShellCheck, shfmt, actionlint)' \
 	  'gitleaks                pre-commit run gitleaks --all-files' \
@@ -47,10 +48,13 @@ idempotent:
 startup:
 	./.github/scripts/test-install-shell-startup.sh
 
+phosphor:
+	./.github/scripts/test-phosphor-print.sh
+
 skills-drift:
 	./.github/scripts/sync-upstreams.sh --check --pull
 
-check: lint smoke idempotent startup skills-drift
+check: lint smoke idempotent startup phosphor skills-drift
 
 pre-commit-install:
 	pre-commit install

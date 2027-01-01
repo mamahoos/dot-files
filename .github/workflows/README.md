@@ -6,7 +6,7 @@ CI for this repo. Path-filtered where it matters; no deploy.
 | --- | --- | --- |
 | **Lint** | [`lint.yml`](lint.yml) | ShellCheck on `home/` (except Cursor skills) + shfmt on `install.sh`, `.github/scripts/` |
 | **Secret Scan** | [`gitleaks.yml`](gitleaks.yml) | Gitleaks on every push/PR (also manual) |
-| **Install** | [`install.yml`](install.yml) | Smoke + idempotent checks for `install.sh` on a fake `HOME` |
+| **Install** | [`install.yml`](install.yml) | Smoke + idempotent + startup + phosphor-print checks for `install.sh` on a fake `HOME` |
 | **Agent skills** | [`agent-skills.yml`](agent-skills.yml) | Required drift check vs upstreams (PR + path-filtered push) |
 | **Agent skills sync** | [`agent-skills-sync.yml`](agent-skills-sync.yml) | Opens per-source sync PRs on schedule / `workflow_dispatch` |
 | **Delete merged sync branch** | [`delete-merged-sync-branch.yml`](delete-merged-sync-branch.yml) | Deletes merged `chore/sync-*` `automated` head branches |
@@ -19,6 +19,8 @@ Helpers live in [`../scripts/`](../scripts/):
 | --- | --- |
 | `test-install-smoke.sh` | Install → `smoke` |
 | `test-install-idempotent.sh` | Install → `idempotent` |
+| `test-install-shell-startup.sh` | Install → `startup` |
+| `test-phosphor-print.sh` | Install → `phosphor` |
 | `sync-upstreams.sh` | Agent skills, Agent skills sync |
 | `open-skills-sync-prs.sh` | Agent skills sync |
 
@@ -30,6 +32,7 @@ shfmt -d -i 2 install.sh .github/scripts
 ./.github/scripts/test-install-smoke.sh
 ./.github/scripts/test-install-idempotent.sh
 ./.github/scripts/test-install-shell-startup.sh
+./.github/scripts/test-phosphor-print.sh
 ./.github/scripts/sync-upstreams.sh --check
 pre-commit install                  # once: Gitleaks on commit (see /.pre-commit-config.yaml)
 pre-commit run gitleaks --all-files

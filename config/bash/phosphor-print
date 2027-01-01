@@ -29,6 +29,7 @@ TICK = 1 / 144        # s between writes
 MIN_CHARS = 4         # slowest print speed, characters per tick
 EASE = 0.045          # share of the backlog printed per tick
 MAX_BACKLOG = 4000    # bytes that are animated; anything older is instant
+MAX_TYPED = 262144    # pending key/paste bytes while the child is not reading
 HEAT_STEPS = 16       # keep in sync with line-afterglow.glsl
 COOL_TIME = 0.55      # s, heat fade once printing stops
 TUI_HOLD = 1.0        # s without pacing after a cursor-addressed redraw
@@ -46,9 +47,10 @@ TOKEN = re.compile(
 MARK = re.compile(rb"\x1b\]133;([CD])[^\x07\x1b]*(?:\x07|\x1b\\)")
 CURSOR_COLOR = re.compile(rb"\x1b\]12;#([0-9a-fA-F]{6})(?:\x07|\x1b\\)")
 ALT_SCREEN = re.compile(rb"\x1b\[\?(?:1049|1047|47)([hl])")
-# Vertical motion, erase-display, scroll regions, private modes, queries, DCS.
-TUI = re.compile(rb"\x1b\[[0-9;]*[ABEFHJLMSTdfnr]|\x1b\[[?>=][0-9;]*[a-zA-Z]|\x1b[P_^M78]")
-PARTIAL = re.compile(rb"\x1b(?:\][^\x07\x1b]{0,256}\x1b?|\[[0-?]*[ -/]*)?\Z")
+# Cursor motion, erase, scroll, CUP — not private modes (?25, ?2004, ?2026):
+# those show up on ordinary CLIs and would dump the rest of the burst unpaced.
+TUI = re.compile(rb"\x1b\[[0-9;]*[ABEFHJLMSTdfr]|\x1b[P_^M78]")
+PARTIAL = re.compile(rb"\x1b(?:\][^\x07\x1b]{0,256}\x1b?|\[[0-?]{0,64}[ -/]*)?\Z")
 
 
 def redraws(data):
@@ -84,7 +86,7 @@ class Printer:
     # --- heat ---------------------------------------------------------------
     def color_seq(self):
         r, g, b = self.color
-        return b"\x1b]12;#%02X%02X%02X\x07" % (r, g, b + self.level)
+        return b"\x1b]12;#%02X%02X%02X\x07" % (r, g, min(b + self.level, 255))
 
     def set_level(self, level):
         if self.color and level != self.level:
@@ -160,8 +162,14 @@ class Printer:
             self.emit(len(self.queue))
 
     def release_carry(self):
+        # Hold a short incomplete OSC/CSI for the next chunk; never hold a
+        # long one (that was an unbounded buffer). Incomplete markers must
+        # still go through feed(), not append(), so OSC 133 is not missed.
+        if self.carry.startswith(b"\x1b") and len(self.carry) < 64:
+            return
         data, self.carry = self.carry, b""
-        self.append(data)
+        if data:
+            self.feed(data, time.monotonic())
 
     def keypress(self):
         self.flush()
@@ -220,9 +228,18 @@ def main(argv):
     wake_r, wake_w = os.pipe()
     os.set_blocking(wake_w, False)
     signal.set_wakeup_fd(wake_w, warn_on_full_buffer=False)
+    def hangup(*_):
+        try:
+            os.killpg(os.getpgid(pid), signal.SIGHUP)
+        except (ProcessLookupError, PermissionError, OSError):
+            try:
+                os.kill(pid, signal.SIGHUP)
+            except ProcessLookupError:
+                pass
+
     signal.signal(signal.SIGWINCH, lambda *_: copy_size(0, master))
     for sig in (signal.SIGHUP, signal.SIGTERM):
-        signal.signal(sig, lambda *_: os.kill(pid, signal.SIGHUP))
+        signal.signal(sig, hangup)
 
     # Never block on the shell's input: while it echoes a big paste it may be
     # blocked on output that only this loop can drain.
@@ -245,7 +262,9 @@ def main(argv):
                     keys = b""  # terminal is gone
                 if keys:
                     printer.keypress()
-                    typed += keys
+                    room = MAX_TYPED - len(typed)
+                    if room > 0:
+                        typed += keys[:room]
                     writable = [master]
                 else:
                     sources.remove(0)
