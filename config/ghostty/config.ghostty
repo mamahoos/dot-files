@@ -195,7 +195,7 @@ custom-shader = shaders/boo-cursor.glsl
 custom-shader = shaders/typing-fx.glsl
 # TEMPORARY trio — comment these three out (and bloom stays) to revert:
 # 1) mode-ripple: one-shot line glitch on insert <-> command (no ring)
-# 2) line-afterglow: one-shot scan on a real cursor hop (no idle shimmer)
+# 2) line-afterglow: gold-to-green print head, driven by bash/phosphor-print
 # 3) vignette-glass: last pass after bloom
 custom-shader = shaders/mode-ripple.glsl
 custom-shader = shaders/bloom-glass.glsl

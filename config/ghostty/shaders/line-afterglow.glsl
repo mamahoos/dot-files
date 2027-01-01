@@ -1,68 +1,102 @@
-// TEMPORARY — one-shot print scan. Comment out in config to revert.
-// Not a loop. Ghostty cannot see newly drawn glyphs, so this only fires
-// when the cursor actually hops (a dump, a paste, a new prompt).
-// One left-to-right pass on that band, then silence. No idle shimmer.
+// Phosphor print: the cursor is a print head. Glyphs right behind it are still
+// undecoded (flickering between neighbouring letters), lock in as soft gold, and
+// cool through neon green into the normal foreground.
+//
+// config/bash/phosphor-print meters the output so the cursor really travels,
+// and reports how hot the print is in the blue channel of the cursor color:
+// mode color + 0..HEAT_STEPS. At 0 (idle, typing, TUIs) this is a passthrough.
 
-const float GLOW_TIME       = 0.22;
-const float MIN_PASTE_CELLS = 2.0;
-const float MIN_HOP_Y       = 0.45;
-const float HEAD_WIDTH      = 0.06;
-const float HEAD_ALPHA      = 0.22;
-const float TRAIL_ALPHA     = 0.08;
-const float CELL_ASPECT        = 2.20;
-const float CELL_CENTER_OFFSET = 0.38;
+const float HEAT_STEPS   = 16.0;  // keep in sync with phosphor-print
+const float DECODE_CELLS = 5.0;   // undecoded glyphs behind the head
+const float DECODE_RATE  = 30.0;  // glyph swaps per second
+const float HOT_CELLS    = 30.0;  // e-folding length of the heat on the head row
+const float TAIL_ROWS    = 2.3;   // e-folding distance of the heat, in rows
+const float TINT         = 0.74;  // overall strength of the color
+const float HALO         = 0.12;
+const float HALO_PX      = 2.4;
+const float CELL_ASPECT  = 2.40;  // cell height / width with this font config
+const float BAR_OFFSET   = 0.10;  // underline bar above the cell bottom, in rows
 
-vec2 vuNormalize(vec2 value, float isPosition) {
-    return (value * 2.0 - (iResolution.xy * isPosition)) / iResolution.y;
+const vec3 NEON_SRGB = vec3(0.486, 1.000, 0.533); // #7CFF88
+const vec3 GOLD_SRGB = vec3(0.898, 0.780, 0.420); // #E5C76B
+
+vec3 sRGBToLinear(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
 
-vec2 cellCenter(vec4 cursor, bool underline) {
-    vec2 c = cursor.xy - (cursor.zw * vec2(-0.5, 0.5));
-    if (underline) c += vec2(0.0, cursor.z * CELL_ASPECT * CELL_CENTER_OFFSET);
-    return c;
+float lum(vec3 c) {
+    return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+// 0..1 from the blue offset; 0 for any color that is not a mode color.
+float printHeat() {
+    vec3 c = iCurrentCursorColor.rgb * 255.0;
+    float base = -1.0;
+    if (abs(c.r - 124.0) < 1.5 && abs(c.g - 255.0) < 1.5) base = 136.0; // #7CFF88
+    if (abs(c.r - 214.0) < 1.5 && abs(c.g - 184.0) < 1.5) base = 90.0;  // #D6B85A
+    if (base < 0.0) return 0.0;
+    float level = (c.b - base) / HEAT_STEPS;
+    return level > 1.05 ? 0.0 : clamp(level, 0.0, 1.0);
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 uv = fragCoord / iResolution.xy;
-    fragColor = texture(iChannel0, uv);
+    vec4 src = texture(iChannel0, uv);
+    fragColor = src;
 
-    if (iFocus <= 0) return;
-    if (iCurrentCursorStyle == CURSORSTYLE_UNDERLINE) return;
+    float power = printHeat();
+    if (power <= 0.0) return;
 
-    float t = (iTime - iTimeCursorChange) / GLOW_TIME;
-    if (t < 0.0 || t >= 1.0) return;
+    vec2 cell = vec2(max(iCurrentCursor.z, 1.0));
+    cell.y *= CELL_ASPECT;
+    float floorY = iCurrentCursor.y - iCurrentCursor.w - BAR_OFFSET * cell.y;
+    float row = floor((fragCoord.y - floorY) / cell.y);
+    float behind = (iCurrentCursor.x - fragCoord.x) / cell.x; // cells, >0 = printed
+    if (row < 0.0) return;
 
-    vec2 vu = vuNormalize(fragCoord, 1.0);
-    vec4 cur  = vec4(vuNormalize(iCurrentCursor.xy, 1.0),  vuNormalize(iCurrentCursor.zw, 0.0));
-    vec4 prev = vec4(vuNormalize(iPreviousCursor.xy, 1.0), vuNormalize(iPreviousCursor.zw, 0.0));
-    vec2 a = cellCenter(prev, iPreviousCursorStyle == CURSORSTYLE_UNDERLINE);
-    vec2 b = cellCenter(cur, false);
-    vec2 delta = b - a;
+    // Row 0 is being printed; rows above have already left the head.
+    float heat = row < 0.5
+        ? (behind > 0.0 ? exp(-behind / HOT_CELLS) : 0.0)
+        : 0.74 * exp(-((fragCoord.y - floorY) / cell.y - 1.0) / TAIL_ROWS);
+    heat *= power;
 
-    float cellW = max(max(cur.z, prev.z), 1e-4);
-    float cellH = max(max(cur.w, prev.w), cellW * 1.6);
+    vec3 rgb = src.rgb;
+    float raw = 0.0;
+    if (row < 0.5 && behind > 0.0 && behind < DECODE_CELLS) {
+        // Borrow another letter of the same row: real glyphs, right font.
+        float column = floor(behind);
+        float pick = hash(vec2(column + iCurrentCursor.x, floor(iTime * DECODE_RATE)));
+        raw = step(behind / DECODE_CELLS, 0.35 + 0.65 * pick) * step(0.99, power);
+        float from = fragCoord.x - (1.0 + floor(pick * 9.0)) * cell.x;
+        if (raw > 0.5 && from > cell.x * 2.0) {
+            rgb = texture(iChannel0, vec2(from / iResolution.x, uv.y)).rgb;
+        }
+    }
 
-    bool paste = delta.x > MIN_PASTE_CELLS * cellW && abs(delta.y) < 0.5 * cellH;
-    bool dump  = abs(delta.y) >= MIN_HOP_Y * cellH;
-    if (!dump && !paste) return;
+    float glyph = smoothstep(0.03, 0.22, lum(rgb));
+    float gold = max(smoothstep(0.34, 0.66, heat), raw);
+    vec3 hot = mix(sRGBToLinear(NEON_SRGB), sRGBToLinear(GOLD_SRGB), gold);
 
-    vec2 lo = min(a, b);
-    vec2 hi = max(a, b);
-    float inBand = dump
-        ? step(lo.y - cellH, vu.y) * step(vu.y, hi.y + cellH)
-        : step(a.x - 0.2 * cellW, vu.x) * step(vu.x, b.x + 0.2 * cellW)
-          * step(a.y - 0.7 * cellH, vu.y) * step(vu.y, a.y + 0.7 * cellH);
-    if (inBand <= 0.0) return;
+    // Colored output (ls, git, diffs) keeps most of its own hue.
+    float peak = max(rgb.r, max(rgb.g, rgb.b));
+    float sat = (peak - min(rgb.r, min(rgb.g, rgb.b))) / max(peak, 1e-3);
+    float keep = mix(1.0, 0.45, smoothstep(0.55, 0.85, sat));
+    float level = max(lum(rgb), 0.56 * glyph);
+    vec3 lit = hot * (level / max(lum(hot), 1e-3));
+    vec3 color = mix(rgb, lit, glyph * TINT * keep * smoothstep(0.03, 0.50, heat));
 
-    float luma = dot(fragColor.rgb, vec3(0.299, 0.587, 0.114));
-    float glyph = smoothstep(0.02, 0.10, luma);
-    if (glyph <= 0.0) return;
+    float halo = 0.0;
+    for (int i = 0; i < 12; i++) {
+        float a = float(i) * 2.39996;
+        float r = HALO_PX * sqrt((float(i) + 0.5) / 12.0);
+        vec3 s = texture(iChannel0, uv + vec2(cos(a), sin(a)) * r / iResolution.xy).rgb;
+        halo += smoothstep(0.10, 0.60, lum(s));
+    }
+    color += hot * (halo / 12.0) * HALO * (1.0 - glyph) * heat * heat;
 
-    float head = smoothstep(t - HEAD_WIDTH, t, uv.x)
-               * (1.0 - smoothstep(t, t + HEAD_WIDTH * 0.5, uv.x));
-    float trail = 1.0 - smoothstep(t, t + 0.20, uv.x);
-    float fade = 1.0 - t;
-
-    fragColor.rgb = mix(fragColor.rgb, vec3(1.0), glyph * inBand * trail * TRAIL_ALPHA * fade);
-    fragColor.rgb = mix(fragColor.rgb, vec3(1.0), glyph * inBand * head  * HEAD_ALPHA  * fade);
+    fragColor.rgb = color;
 }
