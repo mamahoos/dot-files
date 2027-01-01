@@ -7,13 +7,7 @@ rules:
   dangerous-triggers:
     ignore:
       - delete-merged-sync-branch.yml
-  # persist-credentials: false lands in the actionlint PR; this branch only
-  # hash-pins uses: so Dependabot can bump SHAs.
+  # PAT checkout must keep credentials to open sync PRs.
   artipacked:
     ignore:
-      - lint.yml
-      - install.yml
-      - gitleaks.yml
-      - agent-skills.yml
       - agent-skills-sync.yml
-      - zizmor.yml
