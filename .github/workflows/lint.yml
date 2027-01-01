@@ -29,10 +29,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run ShellCheck
-        uses: ludeeus/action-shellcheck@2.0.0
+        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
         with:
           scandir: home
           severity: error
@@ -42,7 +42,7 @@ jobs:
         run: shellcheck -S error install.sh .github/scripts/*.sh config/bash/env.sh config/bash/rc.d/*.sh home/.bashrc home/.profile .envrc config/direnv/direnvrc
 
       - name: Install shfmt
-        uses: mfinelli/setup-shfmt@v5
+        uses: mfinelli/setup-shfmt@3322b7e3451eefe35e3b34bc5f22218f232096f2 # v5.0.0
         with:
           shfmt-version: 3.8.0
 
