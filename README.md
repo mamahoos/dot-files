@@ -1,5 +1,7 @@
 # dot-files
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/mamahoos/dot-files/badge)](https://scorecard.dev/viewer/?uri=github.com/mamahoos/dot-files)
+
 My personal dotfiles — Bash, git, Cursor, terminal/editor configs, kept versioned and (mostly) self-documenting so future-me remembers why something is set up the way it is.
 
 ## Install
