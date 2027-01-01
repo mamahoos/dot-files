@@ -39,4 +39,5 @@ repos:
     rev: v0.17.8
     hooks:
       - id: ruff
-        files: (^config/bash/phosphor-print$|^ruff\.toml$)
+        types: [file]
+        files: ^config/bash/phosphor-print$
