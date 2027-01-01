@@ -89,6 +89,8 @@ make pre-commit-install   # once per clone — Gitleaks + ShellCheck + shfmt + a
 
 `SKIP=gitleaks git commit …` skips one hook; `make gitleaks` or `pre-commit run <hook> --all-files` for a full scan.
 
+[pre-commit.ci](https://pre-commit.ci) is configured in `.pre-commit-config.yaml` (`ci:`). Install the GitHub App on this repo when you want it to run on PRs; that install is a browser click, not something CI can do.
+
 ## Cursor skills
 
 `home/.cursor/skills/` mixes synced upstream skills with a few of my own. Sync with `./.github/scripts/sync-upstreams.sh --pull`.

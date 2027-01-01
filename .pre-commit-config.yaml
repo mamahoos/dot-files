@@ -3,7 +3,14 @@
 # ------------------------------------------------------------------------------
 # Local commit gates. Install once: make pre-commit-install
 # Skip one hook: SKIP=gitleaks git commit ...
+# pre-commit.ci: install the GitHub App on this repo (I cannot do that from here).
 # ==============================================================================
+
+# https://pre-commit.ci — no-op until the app is installed on mamahoos/dot-files
+ci:
+  autofix_prs: false
+  autoupdate_schedule: monthly
+  autoupdate_commit_msg: "chore: pre-commit autoupdate"
 
 repos:
   # Gitleaks — same engine as .github/workflows/gitleaks.yml
