@@ -44,4 +44,5 @@ pre-commit run gitleaks --all-files
 - **Agent skills** is check-only. Sync jobs must not share that workflow: a skipped job still counts in the commit X/Y total (5/7 instead of 5/5).
 - **Agent skills sync** needs secret `SKILLS_SYNC_TOKEN` (Contents + Pull requests) for automated sync PRs. After you merge a `chore/sync-*` PR labeled `automated`, [`delete-merged-sync-branch.yml`](delete-merged-sync-branch.yml) deletes the head branch (`pull_request_target`, not the disappearing `refs/pull/N/merge` ref).
 - Dependabot config is in [`../dependabot.yml`](../dependabot.yml) (Actions + pre-commit hook `rev` pins).
+- [pre-commit.ci](https://pre-commit.ci) reads `ci:` in [`../../.pre-commit-config.yaml`](../../.pre-commit-config.yaml). The GitHub App still has to be installed on the repo.
 - There is one branch, `main`. The old `server` branch and its sync workflow are retired: `install.sh --shell-only [--with-git]` plus the generated `rc.d/05-identity.sh` (see README "Shell startup") now cover what that branch existed for.
