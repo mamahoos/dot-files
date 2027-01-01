@@ -30,9 +30,12 @@ permissions:
 jobs:
   check-skills-drift:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Check skills drift against upstreams
         run: ./.github/scripts/sync-upstreams.sh --check --pull

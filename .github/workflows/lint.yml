@@ -11,7 +11,7 @@ on:
       - install.sh
       - .github/scripts/**
       - .shellcheckrc
-      - .github/workflows/lint.yml
+      - .github/workflows/**
   # Required check: do not path-filter PRs or GitHub waits forever for this status.
   # Omit `closed`: a cancelled/skipped required check on merge turns the PR red.
   pull_request:
@@ -27,9 +27,12 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Run ShellCheck
         uses: ludeeus/action-shellcheck@2.0.0
@@ -48,3 +51,25 @@ jobs:
 
       - name: Check formatting
         run: shfmt -d -i 2 install.sh .github/scripts
+
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Same binary as pre-commit's actionlint-py (v1.7.12). rhysd/actionlint is
+      # the linter repo, not a composite action.
+      - name: actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" -o /tmp/actionlint.tgz
+          echo "${ACTIONLINT_SHA256}  /tmp/actionlint.tgz" | sha256sum -c
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          /tmp/actionlint -color
