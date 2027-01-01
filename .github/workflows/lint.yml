@@ -61,7 +61,15 @@ jobs:
         with:
           persist-credentials: false
 
+      # Same binary as pre-commit's actionlint-py (v1.7.12). rhysd/actionlint is
+      # the linter repo, not a composite action.
       - name: actionlint
-        uses: rhysd/actionlint@v1
-        with:
-          args: -color
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" -o /tmp/actionlint.tgz
+          echo "${ACTIONLINT_SHA256}  /tmp/actionlint.tgz" | sha256sum -c
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          /tmp/actionlint -color
