@@ -11,7 +11,7 @@ on:
       - install.sh
       - .github/scripts/**
       - .shellcheckrc
-      - .github/workflows/lint.yml
+      - .github/workflows/**
   # Required check: do not path-filter PRs or GitHub waits forever for this status.
   # Omit `closed`: a cancelled/skipped required check on merge turns the PR red.
   pull_request:
@@ -27,9 +27,12 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Run ShellCheck
         uses: ludeeus/action-shellcheck@2.0.0
@@ -48,3 +51,17 @@ jobs:
 
       - name: Check formatting
         run: shfmt -d -i 2 install.sh .github/scripts
+
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: actionlint
+        uses: rhysd/actionlint@v1
+        with:
+          args: -color

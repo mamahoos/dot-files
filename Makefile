@@ -10,7 +10,7 @@ help:
 	  'install                 ./install.sh (full profile: this is your machine)' \
 	  'install-standard        ./install.sh --shell-only --with-git (your servers, sudo)' \
 	  'install-minimal         ./install.sh --shell-only (friends: shell only, no git)' \
-	  'lint                    ShellCheck + shfmt' \
+	  'lint                    ShellCheck + shfmt (actionlint is pre-commit + CI)' \
 	  'shellcheck              ShellCheck on install.sh, CI scripts, config/bash, config/direnv, .envrc and the shell dotfiles' \
 	  'shfmt                   shfmt -d -i 2 install.sh .github/scripts' \
 	  'smoke                   ./.github/scripts/test-install-smoke.sh' \

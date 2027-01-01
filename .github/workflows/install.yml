@@ -30,36 +30,48 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install smoke
         run: ./.github/scripts/test-install-smoke.sh
 
   idempotent:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install idempotent
         run: ./.github/scripts/test-install-idempotent.sh
 
   startup:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Shell startup contract
         run: ./.github/scripts/test-install-shell-startup.sh
 
   phosphor:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: phosphor-print behaviour
         run: ./.github/scripts/test-phosphor-print.sh
