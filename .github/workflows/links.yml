@@ -1,0 +1,55 @@
+name: Links
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - LICENSE
+      - .github/workflows/README.md
+      - config/nvim/README.md
+      - config/nvim/UPSTREAMS.md
+      - .github/workflows/links.yml
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - README.md
+      - LICENSE
+      - .github/workflows/README.md
+      - config/nvim/README.md
+      - config/nvim/UPSTREAMS.md
+      - .github/workflows/links.yml
+  schedule:
+    # UTC. Weekly Monday 08:30 — same slot as skills sync, cheap extra check.
+    - cron: "35 8 * * 1"
+
+concurrency:
+  group: links-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            README.md
+            LICENSE
+            .github/workflows/README.md
+            config/nvim/README.md
+            config/nvim/UPSTREAMS.md
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
