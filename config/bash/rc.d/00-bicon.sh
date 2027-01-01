@@ -18,5 +18,16 @@ if [[ -n "${GHOSTTY_RESOURCES_DIR:-}" &&
     command -v bicon.bin >/dev/null 2>&1; then
 
     export BICON_ACTIVE=1
+
+    # phosphor-print meters command output so it prints like a typewriter
+    # (pairs with ghostty/shaders/line-afterglow.glsl). install.sh links it
+    # next to this file. Off switch: PHOSPHOR_PRINT=0 in Ghostty's environment.
+    _phosphor="${XDG_CONFIG_HOME:-$HOME/.config}/bash/phosphor-print"
+    if [[ "${PHOSPHOR_PRINT:-1}" != 0 && -x "$_phosphor" ]] &&
+        "$_phosphor" --check 2>/dev/null; then
+        exec "$_phosphor" bicon.bin "$BASH" -i
+    fi
+    unset _phosphor
+
     exec bicon.bin "$BASH" -i
 fi

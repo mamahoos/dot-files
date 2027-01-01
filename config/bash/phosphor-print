@@ -1,0 +1,311 @@
+#!/usr/bin/python3 -IS
+"""phosphor-print CMD [ARG...]: run CMD on a pty and print its output smoothly.
+
+A terminal shows a burst of output in a single frame, so nothing appears to be
+printed. This sits between Ghostty and the shell and meters command output at
+display rate with an ease-out, so the cursor really travels like a print head.
+
+Only output between OSC 133;C and OSC 133;D (a running command) is metered.
+Typing echo, full-screen programs and cursor-addressed redraws pass straight
+through, any keypress flushes the queue, and bursts beyond MAX_BACKLOG are
+written at once except for their tail, so the delay stays under a second.
+
+How "hot" the print is travels to shaders/line-afterglow.glsl in the blue
+channel of the cursor color: mode color + 0..HEAT_STEPS, invisible to the eye.
+"""
+
+import errno
+import fcntl
+import os
+import re
+import select
+import signal
+import sys
+import termios
+import time
+import tty
+
+TICK = 1 / 144        # s between writes
+MIN_CHARS = 4         # slowest print speed, characters per tick
+EASE = 0.045          # share of the backlog printed per tick
+MAX_BACKLOG = 4000    # bytes that are animated; anything older is instant
+MAX_TYPED = 262144    # pending key/paste bytes while the child is not reading
+HEAT_STEPS = 16       # keep in sync with line-afterglow.glsl
+COOL_TIME = 0.55      # s, heat fade once printing stops
+TUI_HOLD = 1.0        # s without pacing after a cursor-addressed redraw
+
+MODE_COLORS = {b"7cff88": (0x7C, 0xFF, 0x88), b"d6b85a": (0xD6, 0xB8, 0x5A)}
+
+TOKEN = re.compile(
+    rb"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)"   # OSC
+    rb"|\x1b\[[0-?]*[ -/]*[@-~]"            # CSI
+    rb"|\x1b[ -/]*[0-~]"                    # other escapes
+    rb"|[\xc0-\xff][\x80-\xbf]*"            # UTF-8
+    rb"|[\x00-\xff]",
+    re.S,
+)
+MARK = re.compile(rb"\x1b\]133;([CD])[^\x07\x1b]*(?:\x07|\x1b\\)")
+CURSOR_COLOR = re.compile(rb"\x1b\]12;#([0-9a-fA-F]{6})(?:\x07|\x1b\\)")
+ALT_SCREEN = re.compile(rb"\x1b\[\?(?:1049|1047|47)([hl])")
+# Cursor motion, erase, scroll, CUP — not private modes (?25, ?2004, ?2026):
+# those show up on ordinary CLIs and would dump the rest of the burst unpaced.
+TUI = re.compile(rb"\x1b\[[0-9;]*[ABEFHJLMSTdfr]|\x1b[P_^M78]")
+PARTIAL = re.compile(rb"\x1b(?:\][^\x07\x1b]{0,256}\x1b?|\[[0-?]{0,64}[ -/]*)?\Z")
+
+
+def redraws(data):
+    """True for cursor-addressed output: TUIs, spinners, \\r progress bars."""
+    if b"\x1b" in data and TUI.search(data):
+        return True
+    # A chunk may end between \\r and \\n; that is not a progress bar.
+    return data.count(b"\r") - data.count(b"\r\n") - data.endswith(b"\r") > 0
+
+
+def write_all(fd, data):
+    view = memoryview(data)
+    while view:
+        try:
+            view = view[os.write(fd, view):]
+        except BlockingIOError:
+            select.select([], [fd], [])
+
+
+class Printer:
+    def __init__(self, out):
+        self.out = out
+        self.queue = bytearray()
+        self.carry = b""
+        self.running = False
+        self.alt = False
+        self.tui_until = 0.0
+        self.color = MODE_COLORS[b"7cff88"]
+        self.level = 0
+        self.last_print = 0.0
+        self.next_tick = 0.0
+
+    # --- heat ---------------------------------------------------------------
+    def color_seq(self):
+        r, g, b = self.color
+        return b"\x1b]12;#%02X%02X%02X\x07" % (r, g, min(b + self.level, 255))
+
+    def set_level(self, level):
+        if self.color and level != self.level:
+            self.level = level
+            return self.color_seq()
+        return b""
+
+    def recolor(self, data):
+        """Track the mode color and keep the heat when a prompt re-sends it."""
+        def swap(match):
+            self.color = MODE_COLORS.get(match[1].lower())
+            if not self.color:
+                self.level = 0
+                return match[0]
+            return self.color_seq()
+        return CURSOR_COLOR.sub(swap, data) if b"\x1b]12;" in data else data
+
+    # --- input side ---------------------------------------------------------
+    def feed(self, data, now):
+        data = self.carry + data
+        if b"\x1b" not in data:
+            self.carry = b""
+            self.segment(data, now)
+            return
+        cut = PARTIAL.search(data)
+        self.carry = data[cut.start():] if cut else b""
+        if cut:
+            data = data[:cut.start()]
+        pos = 0
+        for mark in MARK.finditer(data):
+            self.segment(data[pos:mark.start()], now)
+            self.running = mark[1] == b"C"
+            self.tui_until = 0.0
+            self.append(mark[0])
+            pos = mark.end()
+        self.segment(data[pos:], now)
+
+    def segment(self, data, now):
+        if not data:
+            return
+        if self.running:
+            for match in ALT_SCREEN.finditer(data):
+                self.alt = match[1] == b"h"
+            if self.alt or redraws(data):
+                self.tui_until = now + TUI_HOLD
+            if self.alt or now < self.tui_until:
+                self.flush()
+                write_all(self.out, self.set_level(0) + self.recolor(data))
+                return
+            self.queue += data
+            extra = len(self.queue) - MAX_BACKLOG
+            if extra > 0:
+                end = self.queue.find(b"\n", extra) + 1
+                self.emit(end or len(self.queue))
+        else:
+            self.append(data)
+
+    def append(self, data):
+        # Prompts queue behind unfinished output; otherwise nothing waits.
+        if self.queue:
+            self.queue += data
+        else:
+            write_all(self.out, self.recolor(data))
+
+    # --- output side --------------------------------------------------------
+    def emit(self, size):
+        data = bytes(self.queue[:size])
+        del self.queue[:size]
+        write_all(self.out, self.recolor(data))
+
+    def flush(self):
+        if self.queue:
+            self.emit(len(self.queue))
+
+    def release_carry(self):
+        # Hold a short incomplete OSC/CSI for the next chunk; never hold a
+        # long one (that was an unbounded buffer). Incomplete markers must
+        # still go through feed(), not append(), so OSC 133 is not missed.
+        if self.carry.startswith(b"\x1b") and len(self.carry) < 64:
+            return
+        data, self.carry = self.carry, b""
+        if data:
+            self.feed(data, time.monotonic())
+
+    def keypress(self):
+        self.flush()
+        write_all(self.out, self.set_level(0))
+
+    def tick(self, now):
+        if now < self.next_tick:
+            return
+        self.next_tick = now + TICK
+        if self.queue:
+            budget = max(MIN_CHARS, int(len(self.queue) * EASE))
+            end = 0
+            for token in TOKEN.finditer(self.queue):
+                if token[0][0] >= 0x20:
+                    if budget == 0:
+                        break
+                    budget -= 1
+                end = token.end()
+            heat = self.set_level(HEAT_STEPS)
+            # finditer keeps the bytearray exported; release it before del.
+            del token
+            write_all(self.out, heat)
+            self.emit(end)
+            self.last_print = now
+        elif self.level:
+            left = 1 - (now - self.last_print) / COOL_TIME
+            write_all(self.out, self.set_level(max(0, round(HEAT_STEPS * left))))
+
+    def timeout(self, now):
+        if self.queue or self.level:
+            return max(0.0, self.next_tick - now)
+        return 0.02 if self.carry else None
+
+
+def copy_size(src, dst):
+    size = fcntl.ioctl(src, termios.TIOCGWINSZ, b"\0" * 8)
+    fcntl.ioctl(dst, termios.TIOCSWINSZ, size)
+
+
+def main(argv):
+    saved = termios.tcgetattr(0)
+    master, slave = os.openpty()
+    termios.tcsetattr(slave, termios.TCSANOW, saved)
+    copy_size(0, slave)
+    pid = os.fork()
+    if pid == 0:
+        os.close(master)
+        os.login_tty(slave)
+        # Python ignores these; an ignored signal would survive exec and break
+        # every `yes | head` in the shell.
+        for name in ("SIGPIPE", "SIGXFSZ"):
+            signal.signal(getattr(signal, name), signal.SIG_DFL)
+        os.execvp(argv[0], argv)
+    os.close(slave)
+
+    wake_r, wake_w = os.pipe()
+    os.set_blocking(wake_w, False)
+    signal.set_wakeup_fd(wake_w, warn_on_full_buffer=False)
+    def hangup(*_):
+        try:
+            os.killpg(os.getpgid(pid), signal.SIGHUP)
+        except (ProcessLookupError, PermissionError, OSError):
+            try:
+                os.kill(pid, signal.SIGHUP)
+            except ProcessLookupError:
+                pass
+
+    signal.signal(signal.SIGWINCH, lambda *_: copy_size(0, master))
+    for sig in (signal.SIGHUP, signal.SIGTERM):
+        signal.signal(sig, hangup)
+
+    # Never block on the shell's input: while it echoes a big paste it may be
+    # blocked on output that only this loop can drain.
+    os.set_blocking(master, False)
+    typed = bytearray()
+    printer = Printer(1)
+    sources = [0, master, wake_r]
+    tty.setraw(0, termios.TCSADRAIN)  # keep type-ahead
+    try:
+        while True:
+            ready, writable, _ = select.select(
+                sources, [master] if typed else [], [], printer.timeout(time.monotonic()))
+            now = time.monotonic()
+            if wake_r in ready:
+                os.read(wake_r, 64)
+            if 0 in ready:
+                try:
+                    keys = os.read(0, 65536)
+                except OSError:
+                    keys = b""  # terminal is gone
+                if keys:
+                    printer.keypress()
+                    room = MAX_TYPED - len(typed)
+                    if room > 0:
+                        typed += keys[:room]
+                    writable = [master]
+                else:
+                    sources.remove(0)
+                    os.kill(pid, signal.SIGHUP)
+            if typed and writable:
+                try:
+                    del typed[:os.write(master, typed)]
+                except BlockingIOError:
+                    pass
+                except OSError:
+                    typed.clear()
+            if master in ready:
+                try:
+                    data = os.read(master, 65536)
+                except BlockingIOError:
+                    continue
+                except OSError as error:
+                    if error.errno != errno.EIO:
+                        raise
+                    data = b""
+                if not data:
+                    break
+                printer.feed(data, now)
+            elif printer.carry and not ready:
+                printer.release_carry()
+            printer.tick(now)
+    finally:
+        try:
+            printer.release_carry()
+            printer.keypress()
+        finally:
+            termios.tcsetattr(0, termios.TCSADRAIN, saved)
+    return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("usage: phosphor-print CMD [ARG...]")
+    if sys.argv[1] == "--check":  # can this Python run us at all?
+        sys.exit(0 if hasattr(os, "login_tty") else 1)
+    if not (os.isatty(0) and os.isatty(1)) or not hasattr(os, "login_tty"):
+        os.execvp(sys.argv[1], sys.argv[1:])
+    code = main(sys.argv[1:])
+    sys.exit(code if code >= 0 else 128 - code)

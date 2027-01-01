@@ -8,6 +8,7 @@ on:
       - home/**
       - config/**
       - .github/scripts/test-install-*.sh
+      - .github/scripts/test-phosphor-print.sh
       - .github/workflows/install.yml
   pull_request:
     types: [opened, synchronize, reopened]
@@ -16,6 +17,7 @@ on:
       - home/**
       - config/**
       - .github/scripts/test-install-*.sh
+      - .github/scripts/test-phosphor-print.sh
       - .github/workflows/install.yml
 
 concurrency:
@@ -52,3 +54,12 @@ jobs:
 
       - name: Shell startup contract
         run: ./.github/scripts/test-install-shell-startup.sh
+
+  phosphor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: phosphor-print behaviour
+        run: ./.github/scripts/test-phosphor-print.sh

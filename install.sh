@@ -270,6 +270,7 @@ _link_bash_tree() {
   mkdir -p "$dest/rc.d"
   _link_one "$CONFIG_SRC/bash/env.sh" "$dest/env.sh"
   _link_one "$CONFIG_SRC/bash/bashrc.local.example" "$dest/bashrc.local.example"
+  _link_one "$CONFIG_SRC/bash/phosphor-print" "$dest/phosphor-print"
 
   shopt -s nullglob
   for entry in "$CONFIG_SRC/bash/rc.d"/*.sh; do

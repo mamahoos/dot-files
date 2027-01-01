@@ -61,6 +61,7 @@ _smoke_assert_bash_tree() {
 
   _smoke_assert_link "$config_dest/bash/env.sh" "$REPO_ROOT/config/bash/env.sh"
   _smoke_assert_link "$config_dest/bash/bashrc.local.example" "$REPO_ROOT/config/bash/bashrc.local.example"
+  _smoke_assert_link "$config_dest/bash/phosphor-print" "$REPO_ROOT/config/bash/phosphor-print"
 
   shopt -s nullglob
   for entry in "$REPO_ROOT/config/bash/rc.d"/*.sh; do
