@@ -1,0 +1,8 @@
+# First-party Python is config/bash/phosphor-print (no .py suffix).
+extend-include = ["phosphor-print"]
+target-version = "py313"
+src = ["config/bash"]
+
+[lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
