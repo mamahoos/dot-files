@@ -1,0 +1,8 @@
+# Check only. Compact `opt` / highlight lines are left as written; StyLua
+# `--check` would rewrite them to a different house style.
+indent_type = "Spaces"
+indent_width = 2
+column_width = 120
+quote_style = "AutoPreferDouble"
+call_parentheses = "Input"
+collapse_simple_statement = "Always"

@@ -6,6 +6,9 @@ CI for this repo. Path-filtered where it matters; no deploy.
 | --- | --- | --- |
 | **Lint** | [`lint.yml`](lint.yml) | ShellCheck on `home/` (except Cursor skills) + shfmt on `install.sh`, `.github/scripts/` + actionlint |
 | **Python** | [`python.yml`](python.yml) | Ruff on `config/bash/phosphor-print` |
+| **Lint** | [`lint.yml`](lint.yml) | ShellCheck on `home/` (except Cursor skills) + shfmt on `install.sh`, `.github/scripts/` |
+| **Lint** | [`lint.yml`](lint.yml) | ShellCheck on `home/` (except Cursor skills) + shfmt on `install.sh`, `.github/scripts/` |
+| **Neovim** | [`nvim.yml`](nvim.yml) | Selene on `config/nvim` (StyLua would rewrite the compact specs) |
 | **Secret Scan** | [`gitleaks.yml`](gitleaks.yml) | Gitleaks on every push/PR (also manual) |
 | **Install** | [`install.yml`](install.yml) | Smoke + idempotent + startup + phosphor-print checks for `install.sh` on a fake `HOME` |
 | **Agent skills** | [`agent-skills.yml`](agent-skills.yml) | Required drift check vs upstreams (PR + path-filtered push) |

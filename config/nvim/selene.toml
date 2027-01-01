@@ -1,0 +1,6 @@
+std = "lua51+vim"
+
+[lints]
+# Compact plugin specs put several assignments on one line on purpose.
+multiple_statements = "allow"
+mixed_table = "allow"
